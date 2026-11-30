@@ -31,6 +31,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `rust-anything` | [erkamyaman/rust-anything](https://github.com/erkamyaman/rust-anything) | 把应用逐块改写成 Rust，并用原实现的行为记录校验每一步 |
 | `rscoop` | [AmarBego/Rscoop](https://github.com/AmarBego/Rscoop) | Scoop 包管理器图形界面：搜索、安装、更新、清理 |
 | `contextmenumgrplus` | [PLFJY/ContextMenuMgr](https://github.com/PLFJY/ContextMenuMgr) | Windows 右键菜单管理，拦截第三方应用塞入的条目 |
+| `desktopiconlayout` | [zhangyoucaimy/Windows-DesktopIconLayout](https://github.com/zhangyoucaimy/Windows-DesktopIconLayout) | 保存与还原 Windows 桌面图标位置 |
 
 ## 绿联 NAS：三个包怎么选
 
@@ -53,6 +54,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `rust-anything` | zip，包内含版本目录、README 与 CHANGELOG |
 | `rscoop` | 单文件可执行（Tauri，需要 Microsoft Edge WebView2 运行时；当前 Windows 10/11 已预装） |
 | `contextmenumgrplus` | self-contained portable zip（x64 / x86 / arm64）；部分操作会安装或修复 Windows 服务 |
+| `desktopiconlayout` | 单文件可执行（PS2EXE 打包的 .NET WinForms，无需额外运行时） |
 
 ## 使用提示
 
@@ -62,6 +64,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 - `rust-anything`：上游 Windows 仅发布 x86_64 构建；安装后运行 `rust-anything setup` 才会把 MCP 服务端与工作流技能注册给 Claude Code、Codex、Cursor、Gemini CLI、OpenCode（`setup --remove` 可撤销，改动前生成 `<file>.rust-anything.bak`）。
 - `rscoop`：应用内自带更新器可能覆盖 Scoop 管理的二进制；优先用 `scoop update rscoop` 更新，保证 Scoop 记录的版本与实际一致。
 - `contextmenumgrplus`：与作者的 beta 包 `contextmenumgrplus-beta` 互斥，不能并排安装；`Data` 目录走 Scoop 持久化。
+- `desktopiconlayout`：先关闭桌面“自动排列图标”；布局保存在 `persist\desktopiconlayout\DesktopIconLayout.json`，升级不丢。exe 未签名且由 PS2EXE 打包，Defender 可能误报。
 
 ## 注意事项
 
@@ -80,4 +83,4 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 
 ## License
 
-本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：`patheditor-*` 与 `nascli` 为 MIT，`ugos-cli` 为 GPL-3.0-or-later，`unc` 为专有许可，`aoci-code` 为 FSL-1.1-MIT，`agency-agents-app` 为 MIT，`termix-cli` 为 Apache-2.0，`rust-anything` 为 MIT，`rscoop` 为 MIT，`contextmenumgrplus` 为 GPL-3.0-only。
+本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：`patheditor-*` 与 `nascli` 为 MIT，`ugos-cli` 为 GPL-3.0-or-later，`unc` 为专有许可，`aoci-code` 为 FSL-1.1-MIT，`agency-agents-app` 为 MIT，`termix-cli` 为 Apache-2.0，`rust-anything` 为 MIT，`rscoop` 为 MIT，`contextmenumgrplus` 为 GPL-3.0-only，`desktopiconlayout` 为 MIT。
