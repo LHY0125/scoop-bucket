@@ -32,6 +32,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `rscoop` | [AmarBego/Rscoop](https://github.com/AmarBego/Rscoop) | Scoop 包管理器图形界面：搜索、安装、更新、清理 |
 | `contextmenumgrplus` | [PLFJY/ContextMenuMgr](https://github.com/PLFJY/ContextMenuMgr) | Windows 右键菜单管理，拦截第三方应用塞入的条目 |
 | `desktopiconlayout` | [zhangyoucaimy/Windows-DesktopIconLayout](https://github.com/zhangyoucaimy/Windows-DesktopIconLayout) | 保存与还原 Windows 桌面图标位置 |
+| `tubatools` | [luolangaga/tubatools](https://github.com/luolangaga/tubatools) | 图吧工具箱 CE（TubaWinUI3，x64 / ARM64） |
 
 ## 绿联 NAS：三个包怎么选
 
