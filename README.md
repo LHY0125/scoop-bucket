@@ -25,6 +25,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | --- | --- | --- |
 | `ugos-cli` | [metaneutrons/ugos-cli](https://github.com/metaneutrons/ugos-cli) | 绿联 NAS 管理 CLI、MCP 服务端与 Rust 客户端库 |
 | `unc` | [UGOS Pro 开发者门户](https://developer.ugnas.com/) | 绿联官方 CLI：文件、Docker、存储、应用检索与控制面板 |
+| `ugcli` | [UGOS Pro 开发者门户](https://developer.ugnas.com/doc/tools/ugcli) | 绿联官方 UGOS Pro 应用开发 CLI：创建、校验与打包应用 |
 | `aoci-code` | [aoci-spec/aoci-code](https://github.com/aoci-spec/aoci-code) | 本地代码库与数据库模式的版本化索引，提供 `aoci` CLI 与 stdio MCP 服务端 |
 | `agency-agents-app` | [应用本体](https://github.com/msitarzewski/agency-agents-app) / [官网](https://agencyagents.app) | 浏览、安装与跟踪 agency-agents 人设的桌面应用 |
 | `termix-cli` | [Termix-SSH/CLI](https://github.com/Termix-SSH/CLI) | Termix 服务端命令行客户端：SSH 终端、远程执行、SFTP、隧道、Docker |
@@ -37,13 +38,14 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `watt-toolkit` | [BeyondDimension/SteamTools](https://github.com/BeyondDimension/SteamTools) | Watt Toolkit（原 Steam++），Steam 与游戏多功能工具箱（Windows x64） |
 | `fanqie-novel-downloader` | [POf-L/Fanqie-novel-Downloader](https://github.com/POf-L/Fanqie-novel-Downloader) | 番茄小说搜索、下载与离线阅读客户端（Windows x64） |
 
-## 绿联 NAS：三个包怎么选
+## 绿联 NAS：命令行工具怎么选
 
-`nascli`、`ugos-cli`、`unc` 互不依赖，功能有重叠，按用途选择：
+`nascli`、`ugos-cli`、`unc` 是 NAS 管理与访问工具，`ugcli` 是应用开发工具，按用途选择：
 
 - `nascli` —— 自研，走 OpenCLI 访问令牌接口，覆盖文件、Docker、下载、存储、应用等。
 - `ugos-cli` —— 第三方，同时提供 CLI、MCP 服务端与 Rust 客户端库。
 - `unc` —— 绿联官方，功能收敛在文件、Docker、存储、应用检索与控制面板。
+- `ugcli` —— 绿联官方应用开发 CLI，用于创建、校验与打包 UGOS Pro 应用；不管理 NAS 本身，官方打包需在 Linux 上执行。
 
 ## 安装形态
 
@@ -53,6 +55,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `patheditor-cli`、`nascli`、`termix-cli` | 单文件可执行 |
 | `ugos-cli` | zip，解压后为 `ugos-cli.exe` 与 `ugos-mcp.exe` |
 | `unc` | zip，包内带版本目录 |
+| `ugcli` | 单文件可执行（x64 / ARM64） |
 | `aoci-code` | zip，内含 `aoci.exe` |
 | `agency-agents-app` | 上游只发 NSIS 安装器；清单用 `pre_install` 调 7-Zip 解包为免安装形态，需要 Microsoft Edge WebView2 运行时（当前 Windows 10/11 已预装） |
 | `rust-anything` | zip，包内含版本目录、README 与 CHANGELOG |
@@ -72,6 +75,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 - `rscoop`：应用内自带更新器可能覆盖 Scoop 管理的二进制；优先用 `scoop update rscoop` 更新，保证 Scoop 记录的版本与实际一致。
 - `contextmenumgrplus`：与作者的 beta 包 `contextmenumgrplus-beta` 互斥，不能并排安装；`Data` 目录走 Scoop 持久化。
 - `desktopiconlayout`：先关闭桌面“自动排列图标”；布局保存在 `persist\desktopiconlayout\DesktopIconLayout.json`，升级不丢。exe 未签名且由 PS2EXE 打包，Defender 可能误报。
+- `ugcli`：Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 Linux 上打包，以保留 Unix 可执行位。
 - `openspeedy`：使用变速功能可能触发部分联网游戏的反作弊机制并导致封禁；不要在竞争性联网游戏中使用。
 - `watt-toolkit`：上游将应用数据保存在 `%LOCALAPPDATA%\Steam++`；卸载 Scoop 包不会删除该用户数据。应用支持本地令牌与账号管理，请只使用可信的上游发布包。
 - `watt-toolkit` 使用 Native AOT 发布包；内置默认插件可以禁用，但不能移除。
@@ -94,4 +98,4 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 
 ## License
 
-本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：`patheditor-*` 与 `nascli` 为 MIT，`ugos-cli` 为 GPL-3.0-or-later，`unc` 为专有许可，`aoci-code` 为 FSL-1.1-MIT，`agency-agents-app` 为 MIT，`termix-cli` 为 Apache-2.0，`rust-anything` 为 MIT，`rscoop` 为 MIT，`contextmenumgrplus` 为 GPL-3.0-only，`desktopiconlayout` 为 MIT，`tubatools` 与 `openspeedy` 为 GPL-3.0，`watt-toolkit` 为 GPL-3.0-only，`fanqie-novel-downloader` 未声明。
+本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：`patheditor-*` 与 `nascli` 为 MIT，`ugos-cli` 为 GPL-3.0-or-later，`unc` 与 `ugcli` 为专有许可，`aoci-code` 为 FSL-1.1-MIT，`agency-agents-app` 为 MIT，`termix-cli` 为 Apache-2.0，`rust-anything` 为 MIT，`rscoop` 为 MIT，`contextmenumgrplus` 为 GPL-3.0-only，`desktopiconlayout` 为 MIT，`tubatools` 与 `openspeedy` 为 GPL-3.0，`watt-toolkit` 为 GPL-3.0-only，`fanqie-novel-downloader` 未声明。
