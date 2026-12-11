@@ -1,6 +1,8 @@
+未收录
+
 # LHY0125 Scoop Bucket
 
-个人 [Scoop](https://scoop.sh) bucket（桶名 `lhy`）：收录自有项目，以及少量日常使用的第三方工具。
+个人 [Scoop](https://scoop.sh) bucket（桶名 `lhy`）：收录自有项目，以及日常使用的第三方工具。
 
 ## 快速开始
 

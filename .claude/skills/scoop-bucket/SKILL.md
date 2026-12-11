@@ -11,7 +11,7 @@ description: 维护 LHY0125 个人 Scoop bucket（lhy 桶）清单的规范流�
 | 校验脚本 | `scripts/verify-manifest.ps1`（本 skill 自带）                                                       |
 | CI       | `.github/workflows/ci.yml` → `bin/test.ps1`（Pester，powershell + pwsh 双矩阵）                     |
 | 自动更新 | `.github/workflows/excavator.yml`，每 4 小时自动跟进新版本                                           |
-| 用户文档 | README + `docs/nas-cli.md`、`docs/usage.md`；高风险警告留在 README 的“注意事项”                      |
+| 用户文档 | README + `docs/nas-cli.md`、`docs/usage.md`；高风险警告留在 README 的“注意事项”                    |
 
 ## 四条铁律
 
@@ -24,12 +24,12 @@ description: 维护 LHY0125 个人 Scoop bucket（lhy 桶）清单的规范流�
 
 ## 流程 A：新增应用
 
-- [ ] A0 先找现成方案（GitHub 桶/清单、`scoop search`、上游文档）
-- [ ] A1 调研上游（描述 / 许可证 / release 与 asset 列表）
-- [ ] A2 实际下载，确认可执行文件在包内的准确名字与层级
-- [ ] A3 写清单
-- [ ] A4 跑校验脚本，必须 FAIL 0
-- [ ] A5 同步 README/docs、提交推送、确认 CI 绿
+- [ ]  A0 先找现成方案（GitHub 桶/清单、`scoop search`、上游文档）
+- [ ]  A1 调研上游（描述 / 许可证 / release 与 asset 列表）
+- [ ]  A2 实际下载，确认可执行文件在包内的准确名字与层级
+- [ ]  A3 写清单
+- [ ]  A4 跑校验脚本，必须 FAIL 0
+- [ ]  A5 同步 README/docs、提交推送、确认 CI 绿
 
 ### A0 先找现成方案
 
