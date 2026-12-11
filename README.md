@@ -13,55 +13,56 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 
 ### 自有项目
 
-| App | 说明 |
-| --- | --- |
-| `patheditor-gui` | Windows PATH 与环境变量图形编辑器 |
+
+| App              | 说明                                                               |
+| ------------------ | -------------------------------------------------------------------- |
+| `patheditor-gui` | Windows PATH 与环境变量图形编辑器                                  |
 | `patheditor-cli` | Windows PATH 命令行编辑器；命令为 `patheditor`，并提供 `path` 别名 |
-| `nascli` | 绿联 NAS OpenCLI 客户端，走 UGOS Pro 的访问令牌接口 |
+| `nascli`         | 绿联 NAS OpenCLI 客户端，走 UGOS Pro 的访问令牌接口                |
 
 ### 第三方工具
 
-| App | 上游 | 说明 |
-| --- | --- | --- |
-| `ugos-cli` | [metaneutrons/ugos-cli](https://github.com/metaneutrons/ugos-cli) | 绿联 NAS 管理 CLI、MCP 服务端与 Rust 客户端库 |
-| `unc` | [UGOS Pro 开发者门户](https://developer.ugnas.com/) | 绿联官方 CLI：文件、Docker、存储、应用检索与控制面板 |
-| `ugcli` | [UGOS Pro 开发者门户](https://developer.ugnas.com/doc/tools/ugcli) | 绿联官方 UGOS Pro 应用开发 CLI：创建、校验与打包应用 |
-| `aoci-code` | [aoci-spec/aoci-code](https://github.com/aoci-spec/aoci-code) | 本地代码库与数据库模式的版本化索引，提供 `aoci` CLI 与 stdio MCP 服务端 |
-| `agency-agents-app` | [应用本体](https://github.com/msitarzewski/agency-agents-app) / [官网](https://agencyagents.app) | 浏览、安装与跟踪 agency-agents 人设的桌面应用 |
-| `termix-cli` | [Termix-SSH/CLI](https://github.com/Termix-SSH/CLI) | Termix 服务端命令行客户端：SSH 终端、远程执行、SFTP、隧道、Docker |
-| `rust-anything` | [erkamyaman/rust-anything](https://github.com/erkamyaman/rust-anything) | 把应用逐块改写成 Rust，并用原实现的行为记录校验每一步 |
-| `rscoop` | [AmarBego/Rscoop](https://github.com/AmarBego/Rscoop) | Scoop 包管理器图形界面：搜索、安装、更新、清理 |
-| `contextmenumgrplus` | [PLFJY/ContextMenuMgr](https://github.com/PLFJY/ContextMenuMgr) | Windows 右键菜单管理，拦截第三方应用塞入的条目 |
-| `desktopiconlayout` | [zhangyoucaimy/Windows-DesktopIconLayout](https://github.com/zhangyoucaimy/Windows-DesktopIconLayout) | 保存与还原 Windows 桌面图标位置 |
-| `arke` | [Koimsurai/Arke](https://github.com/Koimsurai/Arke) | Rust/GPUI 文件资源管理器，强调不卡顿（x64 / ARM64） |
-| `argus` | [Ray-lea/Argus](https://github.com/Ray-lea/Argus) | 现代 Windows 任务管理器（Rust/GPUI，x64 / ARM64） |
-| `tubatools` | [luolangaga/tubatools](https://github.com/luolangaga/tubatools) | 图吧工具箱 CE（TubaWinUI3，x64 / ARM64） |
-| `openspeedy` | [game1024/OpenSpeedy](https://github.com/game1024/OpenSpeedy) | 开源游戏变速工具（x64）；联网游戏使用可能触发反作弊封禁 |
-| `watt-toolkit` | [BeyondDimension/SteamTools](https://github.com/BeyondDimension/SteamTools) | Watt Toolkit（原 Steam++），Steam 与游戏多功能工具箱（Windows x64） |
-| `fanqie-novel-downloader` | [POf-L/Fanqie-novel-Downloader](https://github.com/POf-L/Fanqie-novel-Downloader) | 番茄小说搜索、下载与离线阅读客户端（Windows x64） |
 
+| App                       | 上游                                                                                                  | 说明                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `ugos-cli`                | [metaneutrons/ugos-cli](https://github.com/metaneutrons/ugos-cli)                                     | 绿联 NAS 管理 CLI、MCP 服务端与 Rust 客户端库                           |
+| `unc`                     | [UGOS Pro 开发者门户](https://developer.ugnas.com/)                                                   | 绿联官方 CLI：文件、Docker、存储、应用检索与控制面板                    |
+| `ugcli`                   | [UGOS Pro 开发者门户](https://developer.ugnas.com/doc/tools/ugcli)                                    | 绿联官方 UGOS Pro 应用开发 CLI：创建、校验与打包应用                    |
+| `aoci-code`               | [aoci-spec/aoci-code](https://github.com/aoci-spec/aoci-code)                                         | 本地代码库与数据库模式的版本化索引，提供 `aoci` CLI 与 stdio MCP 服务端 |
+| `agency-agents-app`       | [应用本体](https://github.com/msitarzewski/agency-agents-app) / [官网](https://agencyagents.app)      | 浏览、安装与跟踪 agency-agents 人设的桌面应用                           |
+| `termix-cli`              | [Termix-SSH/CLI](https://github.com/Termix-SSH/CLI)                                                   | Termix 服务端命令行客户端：SSH 终端、远程执行、SFTP、隧道、Docker       |
+| `rust-anything`           | [erkamyaman/rust-anything](https://github.com/erkamyaman/rust-anything)                               | 把应用逐块改写成 Rust，并用原实现的行为记录校验每一步                   |
+| `rscoop`                  | [AmarBego/Rscoop](https://github.com/AmarBego/Rscoop)                                                 | Scoop 包管理器图形界面：搜索、安装、更新、清理                          |
+| `contextmenumgrplus`      | [PLFJY/ContextMenuMgr](https://github.com/PLFJY/ContextMenuMgr)                                       | Windows 右键菜单管理，拦截第三方应用塞入的条目                          |
+| `desktopiconlayout`       | [zhangyoucaimy/Windows-DesktopIconLayout](https://github.com/zhangyoucaimy/Windows-DesktopIconLayout) | 保存与还原 Windows 桌面图标位置                                         |
+| `arke`                    | [Koimsurai/Arke](https://github.com/Koimsurai/Arke)                                                   | Rust/GPUI 文件资源管理器，强调不卡顿（x64 / ARM64）                     |
+| `argus`                   | [Ray-lea/Argus](https://github.com/Ray-lea/Argus)                                                     | 现代 Windows 任务管理器（Rust/GPUI，x64 / ARM64）                       |
+| `tubatools`               | [luolangaga/tubatools](https://github.com/luolangaga/tubatools)                                       | 图吧工具箱 CE（TubaWinUI3，x64 / ARM64）                                |
+| `openspeedy`              | [game1024/OpenSpeedy](https://github.com/game1024/OpenSpeedy)                                         | 开源游戏变速工具（x64）；联网游戏使用可能触发反作弊封禁                 |
+| `watt-toolkit`            | [BeyondDimension/SteamTools](https://github.com/BeyondDimension/SteamTools)                           | Watt Toolkit（原 Steam++），Steam 与游戏多功能工具箱（Windows x64）     |
+| `fanqie-novel-downloader` | [POf-L/Fanqie-novel-Downloader](https://github.com/POf-L/Fanqie-novel-Downloader)                     | 番茄小说搜索、下载与离线阅读客户端（Windows x64）                       |
 
 ## 安装形态
 
-| App | 形态 |
-| --- | --- |
-| `patheditor-gui` | portable zip，解压即用，不写注册表、不注册卸载项 |
-| `patheditor-cli`、`nascli`、`termix-cli` | 单文件可执行 |
-| `ugos-cli` | zip，解压后为 `ugos-cli.exe` 与 `ugos-mcp.exe` |
-| `unc` | zip，包内带版本目录 |
-| `ugcli` | 单文件可执行（x64 / ARM64） |
-| `aoci-code` | zip，内含 `aoci.exe` |
-| `agency-agents-app` | 上游只发 NSIS 安装器；清单用 `pre_install` 调 7-Zip 解包为免安装形态，需要 Microsoft Edge WebView2 运行时（当前 Windows 10/11 已预装） |
-| `rust-anything` | zip，包内含版本目录、README 与 CHANGELOG |
-| `rscoop` | 单文件可执行（Tauri，需要 Microsoft Edge WebView2 运行时；当前 Windows 10/11 已预装） |
-| `contextmenumgrplus` | self-contained portable zip（x64 / x86 / arm64）；部分操作会安装或修复 Windows 服务 |
-| `desktopiconlayout` | 单文件可执行（PS2EXE 打包的 .NET WinForms，无需额外运行时） |
-| `arke` | 单文件可执行（x64 / ARM64） |
-| `argus` | 单文件可执行（x64 / ARM64，免安装版） |
-| `openspeedy` | signed portable zip（x64） |
-| `watt-toolkit` | x64 Native AOT 便携 7z 压缩包 |
-| `fanqie-novel-downloader` | Windows x64 单文件便携版（未签名） |
 
+| App                                      | 形态                                                                                                                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `patheditor-gui`                         | portable zip，解压即用，不写注册表、不注册卸载项                                                                                       |
+| `patheditor-cli`、`nascli`、`termix-cli` | 单文件可执行                                                                                                                           |
+| `ugos-cli`                               | zip，解压后为 `ugos-cli.exe` 与 `ugos-mcp.exe`                                                                                         |
+| `unc`                                    | zip，包内带版本目录                                                                                                                    |
+| `ugcli`                                  | 单文件可执行（x64 / ARM64）                                                                                                            |
+| `aoci-code`                              | zip，内含 `aoci.exe`                                                                                                                   |
+| `agency-agents-app`                      | 上游只发 NSIS 安装器；清单用 `pre_install` 调 7-Zip 解包为免安装形态，需要 Microsoft Edge WebView2 运行时（当前 Windows 10/11 已预装） |
+| `rust-anything`                          | zip，包内含版本目录、README 与 CHANGELOG                                                                                               |
+| `rscoop`                                 | 单文件可执行（Tauri，需要 Microsoft Edge WebView2 运行时；当前 Windows 10/11 已预装）                                                  |
+| `contextmenumgrplus`                     | self-contained portable zip（x64 / x86 / arm64）；部分操作会安装或修复 Windows 服务                                                    |
+| `desktopiconlayout`                      | 单文件可执行（PS2EXE 打包的 .NET WinForms，无需额外运行时）                                                                            |
+| `arke`                                   | 单文件可执行（x64 / ARM64）                                                                                                            |
+| `argus`                                  | 单文件可执行（x64 / ARM64，免安装版）                                                                                                  |
+| `openspeedy`                             | signed portable zip（x64）                                                                                                             |
+| `watt-toolkit`                           | x64 Native AOT 便携 7z 压缩包                                                                                                          |
+| `fanqie-novel-downloader`                | Windows x64 单文件便携版（未签名）                                                                                                     |
 
 ## 注意事项
 
@@ -93,20 +94,21 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 
 本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：
 
-| 项目 | 许可证 |
-| --- | --- |
-| 本仓库清单与文档 | MIT |
-| `patheditor-gui`、`patheditor-cli`、`nascli` | MIT |
-| `ugos-cli` | GPL-3.0-or-later |
-| `arke`、`argus` | AGPL-3.0-only |
-| `unc`、`ugcli` | 专有许可 |
-| `aoci-code` | FSL-1.1-MIT |
-| `agency-agents-app` | MIT |
-| `termix-cli` | Apache-2.0 |
-| `rust-anything` | MIT |
-| `rscoop` | MIT |
-| `contextmenumgrplus` | GPL-3.0-only |
-| `desktopiconlayout` | MIT |
-| `tubatools`、`openspeedy` | GPL-3.0 |
-| `watt-toolkit` | GPL-3.0-only |
-| `fanqie-novel-downloader` | 未声明 |
+
+| 项目                                         | 许可证           |
+| ---------------------------------------------- | ------------------ |
+| 本仓库清单与文档                             | MIT              |
+| `patheditor-gui`、`patheditor-cli`、`nascli` | MIT              |
+| `ugos-cli`                                   | GPL-3.0-or-later |
+| `arke`、`argus`                              | AGPL-3.0-only    |
+| `unc`、`ugcli`                               | 专有许可         |
+| `aoci-code`                                  | FSL-1.1-MIT      |
+| `agency-agents-app`                          | MIT              |
+| `termix-cli`                                 | Apache-2.0       |
+| `rust-anything`                              | MIT              |
+| `rscoop`                                     | MIT              |
+| `contextmenumgrplus`                         | GPL-3.0-only     |
+| `desktopiconlayout`                          | MIT              |
+| `tubatools`、`openspeedy`                    | GPL-3.0          |
+| `watt-toolkit`                               | GPL-3.0-only     |
+| `fanqie-novel-downloader`                    | 未声明           |
