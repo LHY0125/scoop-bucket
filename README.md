@@ -104,4 +104,22 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 
 ## License
 
-本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：`patheditor-*` 与 `nascli` 为 MIT，`ugos-cli` 为 GPL-3.0-or-later，`arke` 与 `argus` 为 AGPL-3.0-only，`unc` 与 `ugcli` 为专有许可，`aoci-code` 为 FSL-1.1-MIT，`agency-agents-app` 为 MIT，`termix-cli` 为 Apache-2.0，`rust-anything` 为 MIT，`rscoop` 为 MIT，`contextmenumgrplus` 为 GPL-3.0-only，`desktopiconlayout` 为 MIT，`tubatools` 与 `openspeedy` 为 GPL-3.0，`watt-toolkit` 为 GPL-3.0-only，`fanqie-novel-downloader` 未声明。
+本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：
+
+| 项目 | 许可证 |
+| --- | --- |
+| 本仓库清单与文档 | MIT |
+| `patheditor-gui`、`patheditor-cli`、`nascli` | MIT |
+| `ugos-cli` | GPL-3.0-or-later |
+| `arke`、`argus` | AGPL-3.0-only |
+| `unc`、`ugcli` | 专有许可 |
+| `aoci-code` | FSL-1.1-MIT |
+| `agency-agents-app` | MIT |
+| `termix-cli` | Apache-2.0 |
+| `rust-anything` | MIT |
+| `rscoop` | MIT |
+| `contextmenumgrplus` | GPL-3.0-only |
+| `desktopiconlayout` | MIT |
+| `tubatools`、`openspeedy` | GPL-3.0 |
+| `watt-toolkit` | GPL-3.0-only |
+| `fanqie-novel-downloader` | 未声明 |
