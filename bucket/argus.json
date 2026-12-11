@@ -1,0 +1,46 @@
+{
+    "version": "0.8.0",
+    "description": "A modern task manager for Windows",
+    "homepage": "https://argustask.com",
+    "license": "AGPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Ray-lea/Argus/releases/download/v0.8.0/Argus_0.8.0_x64.exe#/argus.exe",
+            "hash": "cb58ed8061b9457cd30c8088fac00eba2efef4f2d23942c8344169c26aae993b"
+        },
+        "arm64": {
+            "url": "https://github.com/Ray-lea/Argus/releases/download/v0.8.0/Argus_0.8.0_arm64.exe#/argus.exe",
+            "hash": "ab54b6219121f622f497afd58c12f42b5ad332bf41c4c1c3f46a0137874918cc"
+        }
+    },
+    "bin": "argus.exe",
+    "shortcuts": [
+        [
+            "argus.exe",
+            "Argus"
+        ]
+    ],
+    "pre_uninstall": "warn 'If Argus installed its privileged service or replaced Task Manager, remove it in Argus settings before uninstalling.'",
+    "notes": "Portable build: no in-app update, use scoop update argus. Settings: %APPDATA%\\dev.argus.taskmanager; history: %LOCALAPPDATA%\\dev.argus.taskmanager\\history.",
+    "checkver": {
+        "github": "https://github.com/Ray-lea/Argus"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/Argus_$version_x64.exe#/argus.exe",
+                "hash": {
+                    "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/SHA256SUMS.txt",
+                    "regex": "(?m)^([a-f0-9]{64})\\s+Argus_$version_x64\\.exe$"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/Argus_$version_arm64.exe#/argus.exe",
+                "hash": {
+                    "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/SHA256SUMS.txt",
+                    "regex": "(?m)^([a-f0-9]{64})\\s+Argus_$version_arm64\\.exe$"
+                }
+            }
+        }
+    }
+}
