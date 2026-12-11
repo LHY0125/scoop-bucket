@@ -71,6 +71,52 @@ $after = (Get-FileHash $m -Algorithm SHA256).Hash
 
 `v0.1.0-rc17` → 捕获 `0.1.0-rc17`；`v0.1.0` → 捕获 `0.1.0`。
 
+### 1.6 `"checkver": "github"` 依赖 homepage
+
+`"checkver": "github"` 会从 `homepage` 推断 GitHub 仓库。homepage 指向官网时，校验脚本第 5 项会报：
+
+```
+ERROR ... checkver expects homepage to be a valid GitHub repository URL
+```
+
+改用显式对象，不要为了 checkver 把 homepage 改成 GitHub：
+
+```json
+"checkver": {
+    "github": "https://github.com/<owner>/<repo>"
+}
+```
+
+### 1.7 同版本覆盖资源会让哈希漂移
+
+上游可能在**不提升版本号**的情况下重新上传 release asset，此时 Excavator 已写入的哈希立刻失效，用户更新会报 `Hash check failed`。
+
+排查顺序：
+
+```powershell
+gh api repos/<owner>/<repo>/releases/tags/v<version> --jq '.assets[] | select(.name=="<asset>") | {name, size, digest, created_at, updated_at}'
+```
+
+- 若 `digest` 的 SHA256 等于用户下载的实际哈希，且 `updated_at` 晚于 Excavator 提交时间 ⇒ **上游重传了资源**，不是下载损坏。
+- 修法：`checkver -ForceUpdate` 重新取哈希，确认 diff 只改 `hash`，再照 A4 校验、提交 `fix(<app>): update <version> hashes ...`。
+- 只有 `digest` 也不等于实际哈希时，才检查 Scoop 缓存/下载损坏。
+
+### 1.8 没有校验文件的直链
+
+上游没有 `SHA256SUMS`/`.sha256` 时，`autoupdate` 可以**不写 `hash`**：Scoop 会在更新时下载文件并计算 SHA256。`checkver` 可以抓官方文档页的版本链接：
+
+```json
+"checkver": {
+    "url": "https://example.com/docs/app.html",
+    "regex": "app-v([\\d.]+)-windows-amd64\\.exe"
+},
+"autoupdate": {
+    "url": "https://example.com/download/app-v$version-windows-amd64.exe#/app.exe"
+}
+```
+
+没有 API、没有 latest 指针时，在清单 `##` 里写清 checkver 来源与更新脚本/手工更新方式，避免后人误以为是 GitHub release。
+
 ---
 
 ## 二、清单字段速查
@@ -114,6 +160,20 @@ $dir\..\..\shims\<app>.exe        ⇒  ...\Scoop\apps\shims\<app>.exe  ❌
 - `shims\<app>.exe` 是 Scoop 的契约路径，只要 manifest 有 `bin` 就存在
 
 区别只在于 shim 多一个包装进程（实测 stdio 转发正常、硬杀无孤儿进程）。**推荐 shim**：它是 Scoop 公开承诺的接口，而 `apps\...\current\...` 属于内部布局。
+
+### 2.4 单元素 `pre_uninstall` 会被折叠
+
+`checkver -ForceUpdate` 重写清单时，可能把 `"pre_uninstall": ["warn '...'"]` 序列化成字符串 `"warn '...'"`。Scoop 两种形式都接受；不要为了“保持数组”再改回去，否则下次自动更新又产生无语义 diff。
+
+### 2.5 免安装版也可能装服务/自更新
+
+portable 只表示“单文件运行”，不等于无副作用。Arke / Argus 这类应用可能：
+
+- 安装特权服务（把自身复制成 SYSTEM 服务）；
+- 替换任务管理器入口；
+- 内置更新器（Arke 识别 Scoop；Argus 免安装版不支持应用内更新）。
+
+清单要把这些写进 `notes` / README / docs；需要清理时用 `pre_uninstall`（参考 `bucket/arke.json`）。Scoop 目录允许当前用户写入时，免安装版安装特权服务有提权风险，应明确提示用户改用官方安装版。
 
 ---
 
