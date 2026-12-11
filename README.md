@@ -33,6 +33,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `rscoop` | [AmarBego/Rscoop](https://github.com/AmarBego/Rscoop) | Scoop 包管理器图形界面：搜索、安装、更新、清理 |
 | `contextmenumgrplus` | [PLFJY/ContextMenuMgr](https://github.com/PLFJY/ContextMenuMgr) | Windows 右键菜单管理，拦截第三方应用塞入的条目 |
 | `desktopiconlayout` | [zhangyoucaimy/Windows-DesktopIconLayout](https://github.com/zhangyoucaimy/Windows-DesktopIconLayout) | 保存与还原 Windows 桌面图标位置 |
+| `arke` | [Koimsurai/Arke](https://github.com/Koimsurai/Arke) | Rust/GPUI 文件资源管理器，强调不卡顿（x64 / ARM64） |
 | `tubatools` | [luolangaga/tubatools](https://github.com/luolangaga/tubatools) | 图吧工具箱 CE（TubaWinUI3，x64 / ARM64） |
 | `openspeedy` | [game1024/OpenSpeedy](https://github.com/game1024/OpenSpeedy) | 开源游戏变速工具（x64）；联网游戏使用可能触发反作弊封禁 |
 | `watt-toolkit` | [BeyondDimension/SteamTools](https://github.com/BeyondDimension/SteamTools) | Watt Toolkit（原 Steam++），Steam 与游戏多功能工具箱（Windows x64） |
@@ -62,6 +63,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `rscoop` | 单文件可执行（Tauri，需要 Microsoft Edge WebView2 运行时；当前 Windows 10/11 已预装） |
 | `contextmenumgrplus` | self-contained portable zip（x64 / x86 / arm64）；部分操作会安装或修复 Windows 服务 |
 | `desktopiconlayout` | 单文件可执行（PS2EXE 打包的 .NET WinForms，无需额外运行时） |
+| `arke` | 单文件可执行（x64 / ARM64） |
 | `openspeedy` | signed portable zip（x64） |
 | `watt-toolkit` | x64 Native AOT 便携 7z 压缩包 |
 | `fanqie-novel-downloader` | Windows x64 单文件便携版（未签名） |
@@ -75,6 +77,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 - `rscoop`：应用内自带更新器可能覆盖 Scoop 管理的二进制；优先用 `scoop update rscoop` 更新，保证 Scoop 记录的版本与实际一致。
 - `contextmenumgrplus`：与作者的 beta 包 `contextmenumgrplus-beta` 互斥，不能并排安装；`Data` 目录走 Scoop 持久化。
 - `desktopiconlayout`：先关闭桌面“自动排列图标”；布局保存在 `persist\desktopiconlayout\DesktopIconLayout.json`，升级不丢。exe 未签名且由 PS2EXE 打包，Defender 可能误报。
+- `arke`：设置保存在 `%APPDATA%\Arke`；用 `scoop update arke` 更新，应用会识别 Scoop 安装并交给 Scoop；卸载时清单会调用内置 `--uninstall` 清理搜索服务。
 - `ugcli`：Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 Linux 上打包，以保留 Unix 可执行位。
 - `openspeedy`：使用变速功能可能触发部分联网游戏的反作弊机制并导致封禁；不要在竞争性联网游戏中使用。
 - `watt-toolkit`：上游将应用数据保存在 `%LOCALAPPDATA%\Steam++`；卸载 Scoop 包不会删除该用户数据。应用支持本地令牌与账号管理，请只使用可信的上游发布包。
@@ -98,4 +101,4 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 
 ## License
 
-本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：`patheditor-*` 与 `nascli` 为 MIT，`ugos-cli` 为 GPL-3.0-or-later，`unc` 与 `ugcli` 为专有许可，`aoci-code` 为 FSL-1.1-MIT，`agency-agents-app` 为 MIT，`termix-cli` 为 Apache-2.0，`rust-anything` 为 MIT，`rscoop` 为 MIT，`contextmenumgrplus` 为 GPL-3.0-only，`desktopiconlayout` 为 MIT，`tubatools` 与 `openspeedy` 为 GPL-3.0，`watt-toolkit` 为 GPL-3.0-only，`fanqie-novel-downloader` 未声明。
+本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：`patheditor-*` 与 `nascli` 为 MIT，`ugos-cli` 为 GPL-3.0-or-later，`arke` 为 AGPL-3.0-only，`unc` 与 `ugcli` 为专有许可，`aoci-code` 为 FSL-1.1-MIT，`agency-agents-app` 为 MIT，`termix-cli` 为 Apache-2.0，`rust-anything` 为 MIT，`rscoop` 为 MIT，`contextmenumgrplus` 为 GPL-3.0-only，`desktopiconlayout` 为 MIT，`tubatools` 与 `openspeedy` 为 GPL-3.0，`watt-toolkit` 为 GPL-3.0-only，`fanqie-novel-downloader` 未声明。
