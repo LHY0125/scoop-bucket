@@ -52,6 +52,10 @@ Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 
 
 使用 Native AOT 发布包；内置默认插件可以禁用，但不能移除。
 
+## steam-achievement-manager
+
+运行前需启动 Steam 客户端、登录账号并保持网络连接；清单提供主程序 `SAM.Game.exe` 与游戏选择器 `SAM.Picker.exe` 两个入口。
+
 ## fanqie-novel-downloader
 
 上游未声明软件许可证，公开构建工作流从私有仓库检出应用源码；便携版会自行原位更新，建议用 `scoop update fanqie-novel-downloader` 保持版本记录一致。Windows 程序未做 Authenticode 签名。下载内容请遵守版权与平台规则，避免高频请求。

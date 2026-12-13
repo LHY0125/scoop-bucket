@@ -1,0 +1,50 @@
+{
+    "version": "7.0.41",
+    "description": "Portable Steam achievement and statistics manager",
+    "homepage": "https://github.com/gibbed/SteamAchievementManager",
+    "license": "Zlib",
+    "architecture": {
+        "32bit": {
+            "url": "https://github.com/gibbed/SteamAchievementManager/releases/download/7.0.41/SteamAchievementManager-7.0.41.zip",
+            "hash": "6682a3330604aaf31f6916ddbf3b78251abda3a019d15a53b1ce33b72d5cd072"
+        },
+        "64bit": {
+            "url": "https://github.com/gibbed/SteamAchievementManager/releases/download/7.0.41/SteamAchievementManager-7.0.41.zip",
+            "hash": "6682a3330604aaf31f6916ddbf3b78251abda3a019d15a53b1ce33b72d5cd072"
+        }
+    },
+    "##": "Upstream publishes one x86 .NET Framework 4.8 archive for 32-bit and 64-bit Windows. Scoop can use the GitHub release asset digest for autoupdate hashes.",
+    "bin": [
+        "SAM.Game.exe",
+        [
+            "SAM.Game.exe",
+            "steam-achievement-manager"
+        ],
+        "SAM.Picker.exe",
+        [
+            "SAM.Picker.exe",
+            "steam-achievement-manager-picker"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "SAM.Game.exe",
+            "Steam Achievement Manager"
+        ],
+        [
+            "SAM.Picker.exe",
+            "Steam Achievement Manager Picker"
+        ]
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "32bit": {
+                "url": "https://github.com/gibbed/SteamAchievementManager/releases/download/$version/SteamAchievementManager-$version.zip"
+            },
+            "64bit": {
+                "url": "https://github.com/gibbed/SteamAchievementManager/releases/download/$version/SteamAchievementManager-$version.zip"
+            }
+        }
+    }
+}

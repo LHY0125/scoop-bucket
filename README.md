@@ -40,6 +40,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `tubatools`               | [luolangaga/tubatools](https://github.com/luolangaga/tubatools)                                       | 图吧工具箱 CE（TubaWinUI3，x64 / ARM64）                                |
 | `openspeedy`              | [game1024/OpenSpeedy](https://github.com/game1024/OpenSpeedy)                                         | 开源游戏变速工具（x64）；联网游戏使用可能触发反作弊封禁                 |
 | `watt-toolkit`            | [BeyondDimension/SteamTools](https://github.com/BeyondDimension/SteamTools)                           | Watt Toolkit（原 Steam++），Steam 与游戏多功能工具箱（Windows x64）     |
+| `steam-achievement-manager` | [gibbed/SteamAchievementManager](https://github.com/gibbed/SteamAchievementManager)                  | Steam 游戏成就与统计管理工具                                            |
 | `fanqie-novel-downloader` | [POf-L/Fanqie-novel-Downloader](https://github.com/POf-L/Fanqie-novel-Downloader)                     | 番茄小说搜索、下载与离线阅读客户端（Windows x64）                       |
 
 ## 安装形态
@@ -62,6 +63,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `argus`                                  | 单文件可执行（x64 / ARM64，免安装版）                                                                                                  |
 | `openspeedy`                             | signed portable zip（x64）                                                                                                             |
 | `watt-toolkit`                           | x64 Native AOT 便携 7z 压缩包                                                                                                          |
+| `steam-achievement-manager`             | x86 .NET Framework 4.8 便携 zip，包含 `SAM.Game.exe` 与 `SAM.Picker.exe`                                                               |
 | `fanqie-novel-downloader`                | Windows x64 单文件便携版（未签名）                                                                                                     |
 
 ## 注意事项
@@ -72,6 +74,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 - `openspeedy` 使用变速功能可能触发部分联网游戏的反作弊机制并导致封禁；不要在竞争性联网游戏中使用。
 - `argus` 需要特权服务或替换任务管理器时请用官方安装版；不要从 Scoop 的可写目录安装服务。
 - `fanqie-novel-downloader` 上游未声明许可证；下载内容请遵守版权与平台规则，避免高频请求。
+- `games` bucket 也有同名 `steam-achievement-manager` 清单；要使用本桶版本时请运行 `scoop install lhy/steam-achievement-manager`。
 
 ## 详细文档
 
@@ -112,4 +115,5 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `desktopiconlayout`                          | MIT              |
 | `tubatools`、`openspeedy`                    | GPL-3.0          |
 | `watt-toolkit`                               | GPL-3.0-only     |
+| `steam-achievement-manager`                 | Zlib             |
 | `fanqie-novel-downloader`                    | 未声明           |
