@@ -1,0 +1,43 @@
+{
+    "##": "No native Windows release assets are published. Use the official cross-platform npm/WebAssembly package and generate command wrappers before Scoop creates shims.",
+    "version": "0.4.6",
+    "description": "Pure-Rust 3D modeling engine for AI agents with CLI and MCP server",
+    "homepage": "https://github.com/wrong-nebula/sculta",
+    "license": "GPL-3.0-or-later",
+    "depends": "nodejs",
+    "architecture": {
+        "64bit": {
+            "url": "https://registry.npmjs.org/sculta-3d/-/sculta-3d-0.4.6.tgz",
+            "hash": "b9b839d7802572881ad0e5f0371e60c4f2e6b358c25f07c55e58190100a53420",
+            "extract_dir": "package"
+        }
+    },
+    "pre_install": [
+        "$cli = \"@echo off`r`nnode `\"%~dp0bin\\sculta.mjs`\" %*`r`n\"",
+        "[System.IO.File]::WriteAllText(\"$dir\\sculta.cmd\", $cli, [System.Text.Encoding]::ASCII)",
+        "$mcp = \"@echo off`r`nnode `\"%~dp0bin\\sculta-mcp.mjs`\" %*`r`n\"",
+        "[System.IO.File]::WriteAllText(\"$dir\\sculta-mcp.cmd\", $mcp, [System.Text.Encoding]::ASCII)"
+    ],
+    "bin": [
+        [
+            "sculta.cmd",
+            "sculta"
+        ],
+        [
+            "sculta-mcp.cmd",
+            "sculta-mcp"
+        ]
+    ],
+    "checkver": {
+        "url": "https://registry.npmjs.org/sculta-3d/latest",
+        "jsonpath": "$.version"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://registry.npmjs.org/sculta-3d/-/sculta-3d-$version.tgz"
+            }
+        }
+    },
+    "notes": "Uses the official npm/WebAssembly build on Windows and requires Node.js 18 or newer. Scoop installs the nodejs dependency."
+}

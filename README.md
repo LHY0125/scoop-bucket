@@ -40,8 +40,9 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `tubatools`               | [luolangaga/tubatools](https://github.com/luolangaga/tubatools)                                       | 图吧工具箱 CE（TubaWinUI3，x64 / ARM64）                                |
 | `openspeedy`              | [game1024/OpenSpeedy](https://github.com/game1024/OpenSpeedy)                                         | 开源游戏变速工具（x64）；联网游戏使用可能触发反作弊封禁                 |
 | `watt-toolkit`            | [BeyondDimension/SteamTools](https://github.com/BeyondDimension/SteamTools)                           | Watt Toolkit（原 Steam++），Steam 与游戏多功能工具箱（Windows x64）     |
-| `steam-achievement-manager` | [gibbed/SteamAchievementManager](https://github.com/gibbed/SteamAchievementManager)                  | Steam 游戏成就与统计管理工具                                            |
-| `fanqie-novel-downloader` | [POf-L/Fanqie-novel-Downloader](https://github.com/POf-L/Fanqie-novel-Downloader)                     | 番茄小说搜索、下载与离线阅读客户端（Windows x64）                       |
+| `steam-achievement-manager`             | [gibbed/SteamAchievementManager](https://github.com/gibbed/SteamAchievementManager)                  | Steam 游戏成就与统计管理工具                                            |
+| `sculta`                  | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta)                                         | 面向 AI Agent 的 3D 建模 CLI 与 MCP 服务端（官方 npm/WASM 包）          |
+| `fanqie-novel-downloader` | [POf-L/Fanqie-novel-Downloader](https://github.com/POf-L/Fanqie-novel-Downloader) | 番茄小说搜索、下载与离线阅读客户端（Windows x64）                       |
 
 ## 安装形态
 
@@ -64,6 +65,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `openspeedy`                             | signed portable zip（x64）                                                                                                             |
 | `watt-toolkit`                           | x64 Native AOT 便携 7z 压缩包                                                                                                          |
 | `steam-achievement-manager`             | x86 .NET Framework 4.8 便携 zip，包含 `SAM.Game.exe` 与 `SAM.Picker.exe`                                                               |
+| `sculta`                                 | 官方 npm/WASM 包，依赖 Node.js 18+，提供 `sculta` 与 `sculta-mcp` 命令                                                                 |
 | `fanqie-novel-downloader`                | Windows x64 单文件便携版（未签名）                                                                                                     |
 
 ## 注意事项
@@ -116,4 +118,5 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `tubatools`、`openspeedy`                    | GPL-3.0          |
 | `watt-toolkit`                               | GPL-3.0-only     |
 | `steam-achievement-manager`                 | Zlib             |
+| `sculta`                                     | GPL-3.0-or-later |
 | `fanqie-novel-downloader`                    | 未声明           |

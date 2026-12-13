@@ -56,6 +56,10 @@ Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 
 
 运行前需启动 Steam 客户端、登录账号并保持网络连接；清单提供主程序 `SAM.Game.exe` 与游戏选择器 `SAM.Picker.exe` 两个入口。
 
+## sculta
+
+清单安装上游官方 npm/WASM 包，依赖 Node.js 18+（由 `nodejs` 依赖提供）；`sculta` 可运行 `spec`、`eval`、`render`、`draw` 等命令，`sculta-mcp` 启动 stdio MCP 服务端。上游 GitHub Release 暂无 Windows 原生二进制。
+
 ## fanqie-novel-downloader
 
 上游未声明软件许可证，公开构建工作流从私有仓库检出应用源码；便携版会自行原位更新，建议用 `scoop update fanqie-novel-downloader` 保持版本记录一致。Windows 程序未做 Authenticode 签名。下载内容请遵守版权与平台规则，避免高频请求。
