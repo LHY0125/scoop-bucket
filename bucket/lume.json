@@ -1,0 +1,44 @@
+{
+    "##": "Only the official Inno Setup installer is published. innosetup extracts the {app} payload without executing installer code; WebView2 provisioning, HKLM protocol registration and notification identity registration are not part of this portable package.",
+    "version": "1.1.7",
+    "description": "Windows desktop customization client with wallpapers, Dock, Dynamic Island and widgets",
+    "homepage": "https://github.com/HloongDev/Lumedesktop",
+    "license": "AGPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.7/LumeSetup-1.1.7.exe",
+            "hash": "7042f5e4d62e28837beb8357e4211d36e720e3e4dc7dcc032a14dfd94177e1fb"
+        }
+    },
+    "innosetup": true,
+    "shortcuts": [
+        [
+            "LumeShell.exe",
+            "Lume"
+        ]
+    ],
+    "persist": [
+        "Data",
+        "Wallpapers"
+    ],
+    "suggest": {
+        "WebView2 Runtime": "extras/webview2"
+    },
+    "notes": [
+        "Portable extraction skips the official installer. WebView2 Runtime must already be installed or provided by extras/webview2.",
+        "The signed notification identity is not registered in portable mode; notifications may fall back to normal desktop notifications.",
+        "Lume may create user-level protocol and startup entries after login or when startup is enabled; those are outside the Scoop package directory."
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/HloongDev/Lumedesktop/releases/download/v$version/LumeSetup-$version.exe",
+                "hash": {
+                    "url": "https://api.github.com/repos/HloongDev/Lumedesktop/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name == 'LumeSetup-$version.exe')].digest"
+                }
+            }
+        }
+    }
+}
