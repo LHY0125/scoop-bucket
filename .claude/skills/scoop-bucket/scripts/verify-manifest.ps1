@@ -264,7 +264,8 @@ if ($SkipDownload -or $SkipNetwork) {
         # 因此裸 .exe 的「包内文件」只有它自己，不需要 7-Zip。
         $renameMatch = [regex]::Match($arch.url, '#/(.+)$')
         $effectiveName = if ($renameMatch.Success) { $renameMatch.Groups[1].Value } else { $fileName }
-        $isBareExecutable = ($fileName -match '\.exe$') -and -not $json.innosetup
+        $isInnoSetup = ($fileName -match '\.exe$') -and $json.innosetup
+        $isBareExecutable = ($fileName -match '\.exe$') -and -not $isInnoSetup
 
         $entries = $null
         if ($isBareExecutable) {
@@ -272,35 +273,62 @@ if ($SkipDownload -or $SkipNetwork) {
             Write-Host "  archive contents (bare executable, not extracted):" -ForegroundColor DarkGray
         } else {
             # 解压列出内容。
-            # 用 7-Zip 而非 Expand-Archive：后者只认 zip，而 bucket 里存在 NSIS 安装器
-            # （.exe）、.7z、.tar.gz 等形态。7z 覆盖全部，且与 Scoop 自身的解压器一致。
+            # Inno Setup 用 innounp；其余压缩包用 7-Zip，与 Scoop 自身的解压器一致。
+            # 7-Zip 只认 zip/7z/tar 等，不能从 Inno 的 PE 存根里取 {app} 文件。
             # 排除 $PLUGINSDIR / $TEMP 与 Scoop 的 pre_install 保持一致，避免把
             # NSIS 载荷目录当成"包内文件"而误判 bin 目标。
             $ext = Join-Path $tmp 'x'
             New-Item -ItemType Directory -Path $ext -Force | Out-Null
-            # 自行定位 7z：不调用 Scoop 的 Get-HelperPath（本脚本不加载 Scoop 的 lib）。
-            # 顺序：Scoop 内置 helper -> PATH 上的 7z。
-            $sevenZip = $null
-            $helper = Join-Path $scoopHome 'apps\7zip\current\7z.exe'
-            if (Test-Path -LiteralPath $helper) {
-                $sevenZip = $helper
-            } else {
-                $cmd = Get-Command 7z -CommandType Application -ErrorAction SilentlyContinue |
-                    Select-Object -First 1
-                if ($cmd) { $sevenZip = $cmd.Source }
-            }
-            if (-not $sevenZip) {
-                # 不能记成 SKIP：SKIP 不计入退出码，会让"未验证"被报成 "Safe to commit"。
-                # 找不到解压器意味着 bin/shortcuts 目标无法核实，必须按失败处理。
-                Add-Result '8. Archive contents' $false '7-Zip not found; cannot verify bin/shortcuts targets'
-            } else {
-                $null = & $sevenZip x $dest "-o$ext" '-xr!$PLUGINSDIR' '-xr!$TEMP' '-y' 2>&1
-                if ($LASTEXITCODE -ne 0) {
-                    Add-Result '8. Archive contents' $false "7-Zip could not extract (exit $LASTEXITCODE)"
+            if ($isInnoSetup) {
+                # 顺序：Scoop 内置 helper -> PATH 上的 innounp。
+                $innoUnp = $null
+                $innoHelper = Join-Path $scoopHome 'apps\innounp\current\innounp.exe'
+                if (Test-Path -LiteralPath $innoHelper) {
+                    $innoUnp = $innoHelper
                 } else {
-                    $entries = @(Get-ChildItem -LiteralPath $ext -Recurse -File |
-                        ForEach-Object { $_.FullName.Substring($ext.Length + 1).Replace('\', '/') })
-                    Write-Host "  archive contents:" -ForegroundColor DarkGray
+                    $cmd = Get-Command innounp -CommandType Application -ErrorAction SilentlyContinue |
+                        Select-Object -First 1
+                    if ($cmd) { $innoUnp = $cmd.Source }
+                }
+                if (-not $innoUnp) {
+                    # 不能记成 SKIP：SKIP 不计入退出码，会让"未验证"被报成 "Safe to commit"。
+                    Add-Result '8. Archive contents' $false 'innounp not found; cannot verify bin/shortcuts targets'
+                } else {
+                    # -c{app} 只取应用目录，不执行安装器脚本或注册表操作。
+                    $null = & $innoUnp -x -q '-c{app}' "-d$ext" $dest 2>&1
+                    if ($LASTEXITCODE -ne 0) {
+                        Add-Result '8. Archive contents' $false "innounp could not extract (exit $LASTEXITCODE)"
+                    } else {
+                        $entries = @(Get-ChildItem -LiteralPath $ext -Recurse -File |
+                            ForEach-Object { $_.FullName.Substring($ext.Length + 1).Replace('\', '/') })
+                        Write-Host "  archive contents:" -ForegroundColor DarkGray
+                    }
+                }
+            } else {
+                # 自行定位 7z：不调用 Scoop 的 Get-HelperPath（本脚本不加载 Scoop 的 lib）。
+                # 顺序：Scoop 内置 helper -> PATH 上的 7z。
+                $sevenZip = $null
+                $helper = Join-Path $scoopHome 'apps\7zip\current\7z.exe'
+                if (Test-Path -LiteralPath $helper) {
+                    $sevenZip = $helper
+                } else {
+                    $cmd = Get-Command 7z -CommandType Application -ErrorAction SilentlyContinue |
+                        Select-Object -First 1
+                    if ($cmd) { $sevenZip = $cmd.Source }
+                }
+                if (-not $sevenZip) {
+                    # 不能记成 SKIP：SKIP 不计入退出码，会让"未验证"被报成 "Safe to commit"。
+                    # 找不到解压器意味着 bin/shortcuts 目标无法核实，必须按失败处理。
+                    Add-Result '8. Archive contents' $false '7-Zip not found; cannot verify bin/shortcuts targets'
+                } else {
+                    $null = & $sevenZip x $dest "-o$ext" '-xr!$PLUGINSDIR' '-xr!$TEMP' '-y' 2>&1
+                    if ($LASTEXITCODE -ne 0) {
+                        Add-Result '8. Archive contents' $false "7-Zip could not extract (exit $LASTEXITCODE)"
+                    } else {
+                        $entries = @(Get-ChildItem -LiteralPath $ext -Recurse -File |
+                            ForEach-Object { $_.FullName.Substring($ext.Length + 1).Replace('\', '/') })
+                        Write-Host "  archive contents:" -ForegroundColor DarkGray
+                    }
                 }
             }
         }
