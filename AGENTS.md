@@ -1,98 +1,90 @@
-# AGENTS.md
+# Repository Guidelines
 
-This file provides guidance to coding agents (OMP, Claude Code, Codex, Cursor, and others) when working in this repository.
+## 项目概览 / Project Overview
 
-## 仓库性质
+`lhy` 是 LHY0125 的个人 Scoop bucket，基于 `ScoopInstaller/BucketTemplate`。仓库的产品是 `bucket/` 下的 Scoop 清单，不负责编译或构建所分发的应用。每个清单描述上游下载地址、哈希、安装行为和版本更新规则。
 
-LHY0125 的个人 Scoop bucket（桶名 `lhy`），由 `ScoopInstaller/BucketTemplate` 生成。
-**这里没有需要编译的代码** —— 唯一的"产品"是 `bucket/*.json` 清单：每个文件声明一个应用的
-下载地址、哈希、可执行文件与自动更新规则。
+本文件只保留仓库级约定和导航；新增、更新、移除应用的完整流程与已知问题见 `.claude/skills/scoop-bucket/`。
 
-`bin/` 与 `Scoop-Bucket.Tests.ps1` 是**模板自带**的工具与测试入口，不是本仓库编写的代码，
-不要为"改进"而手改；升级来自上游模板。
+## 架构与数据流 / Architecture & Data Flow
 
-用户侧用法见 `README.md`：`scoop bucket add lhy https://github.com/LHY0125/scoop-bucket`，
-然后 `scoop install lhy/<app>`。桶内同时有自有项目与第三方包，各包遵循各自许可证。
+1. `scoop bucket add lhy ...` 把本仓库注册为 Scoop 独立的 `buckets/lhy` 克隆。
+2. `scoop install lhy/<app>` 读取 `bucket/<app>.json`，选择对应架构，下载并校验产物，再按清单执行解压、创建 shim/快捷方式和持久化目录。
+3. `checkver` 读取上游版本信息；定时 Excavator 工作流按 `20 */4 * * *` 运行，读取每个清单的 `autoupdate` 块，并可能提交形如 `<app>: Update to version <version>` 的版本更新。
+4. CI 在 Windows 上分别用 Windows PowerShell（`powershell`）和 PowerShell 7（`pwsh`）运行 BucketTemplate 测试套件。
 
-维护清单的流程与踩坑记录在 `.claude/skills/scoop-bucket/`（`SKILL.md` + `references/pitfalls.md`）。
-这是仓库自带的 skill 目录，支持 `.claude/skills` 布局的 agent（OMP、Claude Code）都会发现它；
-不要把它移到某个工具专属目录，否则其他工具就看不到了。
+`checkver` 或 `autoupdate` 写错不一定立刻导致安装失败或 CI 变红，却可能让 Excavator 静默停止跟进版本。非常规更新决策要写进清单的 `##` 字段。`unc` 是例外：厂商 API 对 GitHub Actions 出口不可用，必须用仓库自带脚本在本地更新。
 
-## 三层自动化闭环（理解本仓库的关键）
+## 关键目录 / Key Directories
 
-三件事互相咬合，改任何一环都会影响另两环：
+- `bucket/`：维护中的应用清单，一个应用一个 `<app>.json`。`app-name.json.template` 只是骨架，不是可安装包。
+- `.claude/skills/scoop-bucket/`：仓库专用维护流程、踩坑记录和自定义校验/更新脚本。保留这个共享 `.claude/skills` 位置，方便支持的智能体发现。
+- `.github/workflows/`：CI、定时 Excavator 更新，以及 issue/PR 处理工作流。
+- `docs/`：面向用户的应用使用提示和 NAS CLI 选择说明。
+- `bin/`：Scoop BucketTemplate 对 Scoop 自带工具的包装脚本，不要手改。
+- `Scoop-Bucket.Tests.ps1`：BucketTemplate 测试入口，只导入 Scoop 的测试套件，没有项目专属测试。
+- `scripts/`：模板预留给清单运行时使用的目录；`deprecated/` 存放退休清单。两者都保持跟踪，不要随意删除其中的 `.gitkeep`。
+- `README.md`：用户安装说明、应用目录、安装形态、风险提示和许可证表。
 
-1. **`autoupdate` 块**（在每个清单内）声明如何从上游推断新版本的 URL 与哈希
-2. **Excavator**（`.github/workflows/excavator.yml`，每 4 小时）读 `autoupdate` 自动提交版本升级
-3. **CI**（`ci.yml`）在每次 push 校验清单合法性 + 仓库文件规范
+## 开发命令 / Development Commands
 
-推论：**清单写得自洽，后续版本升级就全自动**；而 `checkver`/`autoupdate` 写错**不会立刻报错**，
-只会让 excavator 静默失效 —— 这是本仓库最容易埋雷的地方。
-
-例外：`unc` 没有 GitHub release，`checkver` 指向的 UGOS API 对 GitHub Actions 返回 404，Excavator 跟不了；
-用 `.claude/skills/scoop-bucket/scripts/update-unc.ps1` 在本地更新（见 skill 流程 B）。
-
-Excavator 会定期改远端，本地几乎总是落后：**push 前先 `git pull --ff-only`**（纯快进，无冲突风险）。
-
-## 常用命令
+在仓库根目录用 PowerShell 执行：
 
 ```powershell
-# 校验单个清单（首选 —— 一次覆盖 CI 会跑的全部检查，退出码 0 = 可提交）
-Set-Location 'D:\Code\doing_exercises\programs\Scoop-Bucket'
+# 完整校验单个清单：schema、文件规则、checkver、URL、哈希、包内目标、notes
 & '.\.claude\skills\scoop-bucket\scripts\verify-manifest.ps1' -ManifestPath '.\bucket\<app>.json'
-#   加 -SkipNetwork 做离线自检
 
-# 单个清单查上游最新版本（必须传文件路径；见下方"桶副本"提醒）
-& .\bin\checkver.ps1 -App (Resolve-Path '.\bucket\<app>.json').Path
+# 仅本地/离线校验
+& '.\.claude\skills\scoop-bucket\scripts\verify-manifest.ps1' -ManifestPath '.\bucket\<app>.json' -SkipNetwork
 
-# 本地跑 CI 全套（需 Pester 5.2.0 + BuildHelpers；本机通常只有 3.4.0）
-.\bin\test.ps1
+# 查本地清单的上游版本；必须传文件路径，因为 Scoop 看到的是已注册的桶克隆
+$m = (Resolve-Path '.\bucket\<app>.json').Path
+& '.\bin\checkver.ps1' -App $m
+
+# 强制重写单个清单的 autoupdate（会就地修改文件，随后立即检查 diff）
+& '.\bin\checkver.ps1' -App $m -ForceUpdate
+
+# unc 专用的本地更新脚本
+& '.\.claude\skills\scoop-bucket\scripts\update-unc.ps1' -DryRun
+& '.\.claude\skills\scoop-bucket\scripts\update-unc.ps1'
+
+# 完整 BucketTemplate 测试套件；需要 Pester >= 5.2.0 和 BuildHelpers >= 2.0.1
+& '.\bin\test.ps1'
 ```
 
-**没有"只跑单个测试"的选择器。** `Scoop-Bucket.Tests.ps1` 只是 import Scoop 的
-`test/Import-Bucket-Tests.ps1`，整体执行。要本地复现其中某一项，见下节。
+完整 Pester 套件没有单清单选择器，单个清单优先用 `verify-manifest.ps1`。推送前执行 `git pull --ff-only`，因为 Excavator 可能已经提交了远端更新。
 
-`lhy` 桶在 Scoop 里注册的是 **git 远端**（Scoop 有自己的 clone），所以**未推送的清单
-`scoop checkver <app>` 看不到** —— 查清单一律用上面的文件路径形式。
+## 清单约定与常见模式 / Code Conventions & Common Patterns
 
-## 文件级规则（CI 对**所有**非二进制文件断言）
+- 把清单当作 Scoop JSON 配置，而不是应用源码。遵循邻近文件的四空格缩进和字段顺序；应用 ID 用小写 kebab-case，与 `bucket/<id>.json` 及安装命令一致。
+- 每个受支持的架构放在 `architecture` 下，各自带 `url` 和裸小写 SHA-256 `hash`（不带 `sha256:` 前缀）。只声明上游实际提供的架构；版本化 URL 和 `extract_dir` 也要同步写入 `autoupdate`。
+- `checkver` 必须与 `homepage` 一致：只有 `homepage` 就是上游 GitHub 仓库时才写 `"github"`，否则显式指定来源。如果上游所有 GitHub release 都是 prerelease，改用 releases 列表端点，不要用 `/releases/latest`。
+- `autoupdate.hash` 优先取上游 asset digest 或校验文件；没有稳定校验来源时可省略，让 Scoop 下载后自行计算哈希。
+- 用 `##` 记录那些看起来像“写错了”、实际是刻意选择的维护决策。应用行为写进 `notes`，用户可见风险写进 `README.md` / `docs/usage.md`。
+- 仅在确有需要时使用 hook：初始化持久化默认文件、解包 Scoop 不直接支持的安装器，或调用上游卸载命令。hook 脚本保持简短并限制在正确路径。
+- `notes` 只支持 `$dir`、`$original_dir`、`$persist_dir` 三个替换变量。保存在 `%APPDATA%`、`%LOCALAPPDATA%` 或注册表中的设置，Scoop 不会自动持久化。
 
-`Scoop-00File.Tests.ps1` 逐个检查仓库内每个文件，一条不过整个 CI 就红：
+## 重要文件 / Important Files
 
-- 行尾 **CRLF**（按 `\r\n` 切分后不得残留孤立 `\r` 或 `\n`）
-- 无 UTF-8 BOM、无行尾空格、无 Tab 缩进、必须以换行结尾
-- **禁止 0 字节文件** —— 空文件守卫藏在 `file newlines are CRLF` 测试里，失败信息会把人往行尾方向引。`.gitkeep` 一律写说明文字
-- `.ps1` 必须无 PowerShell 语法错误 —— 且**字符串字面量必须纯 ASCII**：该测试跑在 Windows PowerShell 5.1 上，用 `Get-Content` 按系统 ANSI 代码页读取，cp1252 下中文/破折号等会被解成智能引号而**截断字符串**（注释里的中文安全）。加 BOM 不行，CI 禁止 BOM
+- `bucket/<app>.json`：包的唯一事实来源；`bucket/app-name.json.template` 是起始骨架。
+- `.claude/skills/scoop-bucket/SKILL.md`：新增、更新、移除和发布流程，改清单前先读。
+- `.claude/skills/scoop-bucket/references/pitfalls.md`：已记录的 Scoop/autoupdate 边界情况，选择 checkver、哈希、解压方式或 hook 时查阅。
+- `.claude/skills/scoop-bucket/scripts/verify-manifest.ps1`：单清单的标准校验器。
+- `.claude/skills/scoop-bucket/scripts/update-unc.ps1`：Excavator 无法更新的 `unc` 的本地更新器。
+- `.github/workflows/ci.yml`、`.github/workflows/excavator.yml`：CI 矩阵与定时清单更新。
+- `.editorconfig`、`.gitattributes`：文本编码、缩进和 CRLF 策略。
 
-> **整文件写入（agent 的 write 工具、`Set-Content` 等）通常产出 LF**，改完文本文件必须归一化行尾；
-> 就地替换（edit 类工具）一般保留原行尾，无此问题。
+## 运行时与工具 / Runtime/Tooling Preferences
 
-本地复现 Schema 校验**不必装 Pester** —— 用 Scoop 自带的同一个校验器：
+- 本仓库没有应用源码、构建系统、包管理清单或实际启用的全仓 linter。`.markdownlint.json` 只是配置，`.vscode/settings.json` 引用的 PSScriptAnalyzer 设置文件并不存在。
+- 维护脚本使用 PowerShell；CI 测试矩阵是 Windows PowerShell 5.1 与 PowerShell 7（`pwsh`）。单个清单可能声明自己的运行时依赖，例如 `nodejs`、WebView2 或 .NET Framework，按清单和 `docs/usage.md` 处理。
+- 不要把 `bin/`、`bin/test.ps1` 或 `Scoop-Bucket.Tests.ps1` 当作本仓库代码修改；它们是随上游 BucketTemplate 升级的模板文件。
+- 不要对整个桶运行 `bin/formatjson.ps1`：它会重写全部清单。也不要批量运行 `checkver -ForceUpdate`，原因相同。
 
-```powershell
-$sh = (scoop prefix scoop)
-Add-Type -Path "$sh\supporting\validator\bin\Scoop.Validator.dll"
-$v = New-Object Scoop.Validator("$sh/schema.json", $true)
-$v.Validate($path); $v.ErrorsAsString     # 空 = 通过
-```
+## 测试与质量保障 / Testing & QA
 
-## 清单约定（非显然的部分）
-
-- `hash` 用**裸十六进制**，不带 `sha256:` 前缀 —— Scoop 的 autoupdate 写回时会剥掉前缀。
-- 新版 GitHub release 的每个 asset 都带 `digest`（形如 `sha256:<hex>`），autoupdate 可直接用
-  jsonpath 取，不必手算哈希（见 `bucket/termix-cli.json`）：
-  `"hash": { "url": "https://api.github.com/repos/<o>/<r>/releases/tags/v$version", "jsonpath": "$.assets[?(@.name == '<file>')].digest" }`。
-  更省事：下载 URL 形如 `github.com/<o>/<r>/releases/download/...` 时连 `hash` 块都不用写，
-  Scoop 会按 github 模式自动回查该 release 的 digest（`lib/autoupdate.ps1`）。
-- 上游把 release 标为 **prerelease** 时，GitHub 的 `/releases/latest` 会 **404**，`checkver`
-  必须改用 `/releases` 列表端点取 `$[0].tag_name`。**这类非常规决策要写进清单的 `##` 注释字段**，
-  否则后人"顺手优化"回去会让自动更新静默失效。
-- `notes` 只支持 `$dir` / `$original_dir` / `$persist_dir` 三个替换变量；`scoop info` 渲染时把
-  `$dir` 显示成 `<root>`，所以**光看 `scoop info` 发现不了 notes 里的路径写错**。
-- 新增/更新/移除应用的完整流程：`.claude/skills/scoop-bucket/SKILL.md`；
-  踩坑清单：同目录 `references/pitfalls.md`（**动清单前必读**）。
-
-## 本机绑定文件与双向 gitignore（容易搞反）
-
-已在 `.gitignore`、**不要提交**（含绝对路径，换机器必然失效）：
-`.mcp.json`、`.codex/config.toml`、`.claude/settings.local.json`。
+- 修改清单后，对该清单运行 `verify-manifest.ps1`，要求 `FAIL 0`。它检查 JSON/schema 与必填字段、仓库文件规则、checkver、URL 可达性、实际下载哈希、压缩包内 `bin`/快捷方式目标，以及已安装应用的 `notes` 路径。默认检查需要 Scoop、网络和 7-Zip（Scoop 自带或 `PATH` 中的 `7z`）。`-SkipNetwork` 只做本地检查，不验证上游状态和产物字节。
+- 检查自动更新稳定性：记录清单文件哈希，运行 `bin/checkver.ps1 -App <清单绝对路径> -ForceUpdate`，确认只改动了与版本相关的字段；如果本来就是最新版本，文件应保持不变。
+- 完整 CI 是 `bin/test.ps1`，运行整个上游 Pester 套件，需要 Pester >= 5.2.0 和 BuildHelpers >= 2.0.1；没有按清单筛选的 Pester 选择器。
+- CI 还会检查 UTF-8 无 BOM、结尾换行、无行尾空格/Tab、无 0 字节文件；CRLF 检查适用于非 YAML 文本文件。PowerShell 字符串字面量必须保持 ASCII 安全：CI 用 Windows PowerShell 5.1 按 runner 的 ANSI 代码页解析脚本，中文注释安全，但非 ASCII 字符串字面量可能被误读成智能引号。不要用添加 BOM 的方式绕过。
+- 完整测试工作流在 `windows-latest` 上分别运行 `powershell` 和 `pwsh`；推送后要检查对应 GitHub Actions 运行中的两个 job。
