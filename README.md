@@ -43,6 +43,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `steam-achievement-manager`             | [gibbed/SteamAchievementManager](https://github.com/gibbed/SteamAchievementManager)                  | Steam 游戏成就与统计管理工具                                            |
 | `sculta`                  | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta)                                         | 面向 AI Agent 的 3D 建模 CLI 与 MCP 服务端（官方 npm/WASM 包）          |
 | `fanqie-novel-downloader` | [POf-L/Fanqie-novel-Downloader](https://github.com/POf-L/Fanqie-novel-Downloader) | 番茄小说搜索、下载与离线阅读客户端（Windows x64）                       |
+| `komari-agent`            | [komari-monitor/komari-agent](https://github.com/komari-monitor/komari-agent) | Komari 监控探针（Windows x86 / x64 / ARM64）；服务由 nssm 外部托管     |
 
 ## 安装形态
 
@@ -67,6 +68,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `steam-achievement-manager`             | x86 .NET Framework 4.8 便携 zip，包含 `SAM.Game.exe` 与 `SAM.Picker.exe`                                                               |
 | `sculta`                                 | 官方 npm/WASM 包，依赖 Node.js 18+，提供 `sculta` 与 `sculta-mcp` 命令                                                                 |
 | `fanqie-novel-downloader`                | Windows x64 单文件便携版（未签名）                                                                                                     |
+| `komari-agent`                           | 单文件可执行（x86 / x64 / ARM64）；配置持久化到 `persist\komari-agent\config.json`                                                    |
 
 ## 注意事项
 
@@ -76,6 +78,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 - `openspeedy` 使用变速功能可能触发部分联网游戏的反作弊机制并导致封禁；不要在竞争性联网游戏中使用。
 - `argus` 需要特权服务或替换任务管理器时请用官方安装版；不要从 Scoop 的可写目录安装服务。
 - `fanqie-novel-downloader` 上游未声明许可证；下载内容请遵守版权与平台规则，避免高频请求。
+- `komari-agent` 的 Windows 服务由 nssm 外部托管，Scoop 不自动注册或注销：升级前 `Stop-Service komari-agent`，更新后 `Start-Service komari-agent`；卸载前先 `nssm remove komari-agent confirm`。配置中已禁用 agent 自更新。
 - `games` bucket 也有同名 `steam-achievement-manager` 清单；要使用本桶版本时请运行 `scoop install lhy/steam-achievement-manager`。
 
 ## 详细文档
@@ -120,3 +123,4 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `steam-achievement-manager`                 | Zlib             |
 | `sculta`                                     | GPL-3.0-or-later |
 | `fanqie-novel-downloader`                    | 未声明           |
+| `komari-agent`                               | MIT              |

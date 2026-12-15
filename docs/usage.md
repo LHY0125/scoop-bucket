@@ -63,3 +63,7 @@ Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 
 ## fanqie-novel-downloader
 
 上游未声明软件许可证，公开构建工作流从私有仓库检出应用源码；便携版会自行原位更新，建议用 `scoop update fanqie-novel-downloader` 保持版本记录一致。Windows 程序未做 Authenticode 签名。下载内容请遵守版权与平台规则，避免高频请求。
+
+## komari-agent
+
+单文件探针，配置持久化在 `persist\komari-agent\config.json`（经 `--config` 传入），包含 `endpoint`、`token` 等字段；配置中设置 `disable_auto_update: true` 禁用 agent 内置自更新，统一用 Scoop 更新。Windows 服务由 nssm 外部托管：标准升级流程为 `Stop-Service komari-agent` → `scoop update komari-agent` → `Start-Service komari-agent`（服务运行时 `scoop update` 会自动跳过）；卸载前先用 `nssm remove komari-agent confirm` 注销服务。
