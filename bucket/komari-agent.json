@@ -1,5 +1,5 @@
 {
-    "##": "The agent has built-in self-update; disable it via disable_auto_update in persisted config.json and update through Scoop instead. The Windows service is managed externally by nssm; stop it before scoop update.",
+    "##": "The agent has built-in self-update; pre_install seeds a template with disable_auto_update=true only when persist config.json is absent. The Windows service is managed externally by nssm; stop it before scoop update.",
     "version": "1.6.20",
     "description": "Lightweight server probe for Komari monitoring",
     "homepage": "https://github.com/komari-monitor/komari-agent",
@@ -7,7 +7,7 @@
     "notes": [
         "The Windows service 'komari-agent' is managed by nssm, not by Scoop.",
         "Before updating: Stop-Service komari-agent; after updating: Start-Service komari-agent.",
-        "Config file: $persist_dir\\config.json (passed via --config, persists across updates).",
+        "Config file: $persist_dir\\config.json (passed via --config). pre_install writes a template when missing; fill endpoint/token, then restart the service.",
         "Before uninstalling, remove the service: Stop-Service komari-agent; nssm remove komari-agent confirm"
     ],
     "architecture": {
@@ -26,6 +26,15 @@
     },
     "bin": "komari-agent.exe",
     "persist": "config.json",
+    "pre_install": [
+        "$template = '{\"endpoint\":\"\",\"token\":\"\",\"interval\":3,\"disable_auto_update\":true,\"disable_web_ssh\":false,\"ignore_unsafe_cert\":false,\"memory_include_cache\":true,\"enable_gpu\":true}'",
+        "if (Test-Path -LiteralPath \"$persist_dir\\config.json\" -PathType Container) {",
+        "    warn \"$persist_dir\\config.json is a directory (left by an old install). Remove it and reinstall.\"",
+        "}",
+        "if (!(Test-Path -LiteralPath \"$persist_dir\\config.json\")) {",
+        "    [System.IO.File]::WriteAllText(\"$dir\\config.json\", $template, (New-Object System.Text.UTF8Encoding($false)))",
+        "}"
+    ],
     "checkver": "github",
     "autoupdate": {
         "architecture": {

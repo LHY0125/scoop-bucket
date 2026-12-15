@@ -12,7 +12,10 @@
     },
     "##": "Upstream ships prebuilt binaries for Windows x86_64 only (no 32bit or arm64). 'rust-anything setup' edits coding-agent config files and writes '<file>.rust-anything.bak' backups; it is not run at install time so the user stays in control.",
     "bin": "rust-anything.exe",
-    "notes": "Run 'rust-anything setup' to register its MCP server and workflow skill with Claude Code, Codex, Cursor, Gemini CLI and OpenCode; 'rust-anything setup --remove' undoes it.",
+    "notes": [
+        "Run 'rust-anything setup' to register the MCP server with Claude Code, Codex, Cursor, Gemini CLI and OpenCode; the workflow skill is copied for Claude Code, Codex, Cursor and OpenCode (not Gemini CLI).",
+        "Run 'rust-anything setup --remove' before 'scoop uninstall rust-anything' to remove agent entries; '<file>.rust-anything.bak' backups remain."
+    ],
     "checkver": {
         "url": "https://api.github.com/repos/erkamyaman/rust-anything/releases/latest",
         "jsonpath": "$.tag_name",
