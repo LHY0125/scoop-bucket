@@ -26,8 +26,8 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | App                       | 上游                                                                                                  | 说明                                                                    |
 | --------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `ugos-cli`                | [metaneutrons/ugos-cli](https://github.com/metaneutrons/ugos-cli)                                     | 绿联 NAS 管理 CLI、MCP 服务端与 Rust 客户端库                           |
-| `unc`                     | [UGOS Pro 开发者门户](https://developer.ugnas.com/)                                                   | 绿联官方 CLI：文件、Docker、存储、应用检索与控制面板                    |
-| `ugcli`                   | [UGOS Pro 开发者门户](https://developer.ugnas.com/doc/tools/ugcli)                                    | 绿联官方 UGOS Pro 应用开发 CLI：创建、校验与打包应用                    |
+| `unc`                     | [UGOS Pro 开发者门户](https://developer.ugnas.com/)                                                   | 绿联官方 CLI：文件、Docker、下载、存储、应用检索与控制面板              |
+| `ugcli`                   | [UGOS Pro 开发者门户](https://developer.ugnas.com/us/doc/tools/ugcli)                                 | 绿联官方 UGOS Pro 应用开发 CLI：创建、校验与打包应用                    |
 | `aoci-code`               | [aoci-spec/aoci-code](https://github.com/aoci-spec/aoci-code)                                         | 本地代码库与数据库模式的版本化索引，提供 `aoci` CLI 与 stdio MCP 服务端 |
 | `agency-agents-app`       | [应用本体](https://github.com/msitarzewski/agency-agents-app) / [官网](https://agencyagents.app)      | 浏览、安装与跟踪 agency-agents 人设的桌面应用                           |
 | `termix-cli`              | [Termix-SSH/CLI](https://github.com/Termix-SSH/CLI)                                                   | Termix 服务端命令行客户端：SSH 终端、远程执行、SFTP、隧道、Docker       |
@@ -44,6 +44,8 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `sculta`                  | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta)                                         | 面向 AI Agent 的 3D 建模 CLI 与 MCP 服务端（官方 npm/WASM 包）          |
 | `fanqie-novel-downloader` | [POf-L/Fanqie-novel-Downloader](https://github.com/POf-L/Fanqie-novel-Downloader) | 番茄小说搜索、下载与离线阅读客户端（Windows x64）                       |
 | `komari-agent`            | [komari-monitor/komari-agent](https://github.com/komari-monitor/komari-agent) | Komari 监控探针（Windows x86 / x64 / ARM64）；服务由 nssm 外部托管     |
+| `lume`                    | [HloongDev/Lumedesktop](https://github.com/HloongDev/Lumedesktop) | Windows 桌面美化客户端：壁纸、Dock、灵动岛与桌面组件                    |
+| `navicat-premium-lite-cs` | [Navicat Premium Lite](https://www.navicat.com.cn/products/navicat-premium-lite) | Navicat Premium Lite 简体中文版（Freeware）                             |
 
 ## 安装形态
 
@@ -53,22 +55,25 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `patheditor-gui`                         | portable zip，解压即用，不写注册表、不注册卸载项                                                                                       |
 | `patheditor-cli`、`nascli`、`termix-cli` | 单文件可执行                                                                                                                           |
 | `ugos-cli`                               | zip，解压后为 `ugos-cli.exe` 与 `ugos-mcp.exe`                                                                                         |
-| `unc`                                    | zip，包内带版本目录                                                                                                                    |
+| `unc`                                    | zip，包内带版本目录；不要在 Scoop 下运行 `unc upgrade`/`unc uninstall`                                                                  |
 | `ugcli`                                  | 单文件可执行（x64 / ARM64）                                                                                                            |
 | `aoci-code`                              | zip，内含 `aoci.exe`                                                                                                                   |
-| `agency-agents-app`                      | 上游只发 NSIS 安装器；清单用 `pre_install` 调 7-Zip 解包为免安装形态，需要 Microsoft Edge WebView2 运行时（当前 Windows 10/11 已预装） |
+| `agency-agents-app`                      | 上游只发 NSIS 安装器；清单按架构用 `pre_install` 调 7-Zip 解包为免安装形态（x64 / ARM64），v0.3.3+ 已代码签名，需要 WebView2 运行时 |
 | `rust-anything`                          | zip，包内含版本目录、README 与 CHANGELOG                                                                                               |
 | `rscoop`                                 | 单文件可执行（Tauri，需要 Microsoft Edge WebView2 运行时；当前 Windows 10/11 已预装）                                                  |
-| `contextmenumgrplus`                     | self-contained portable zip（x64 / x86 / arm64）；部分操作会安装或修复 Windows 服务                                                    |
+| `contextmenumgrplus`                     | self-contained 单文件 portable EXE（x64 / x86 / arm64）；启动会请求管理员权限，`Data` 目录走 persist，独立注册表写入保护会保留 |
 | `desktopiconlayout`                      | 单文件可执行（PS2EXE 打包的 .NET WinForms，无需额外运行时）                                                                            |
 | `arke`                                   | 单文件可执行（x64 / ARM64）                                                                                                            |
 | `argus`                                  | 单文件可执行（x64 / ARM64，免安装版）                                                                                                  |
 | `openspeedy`                             | signed portable zip（x64）                                                                                                             |
 | `watt-toolkit`                           | x64 Native AOT 便携 7z 压缩包                                                                                                          |
+| `tubatools`                              | portable zip（x64 / ARM64）；启动通常请求管理员权限，内置工具可能触发 Defender 误报                                                      |
 | `steam-achievement-manager`             | x86 .NET Framework 4.8 便携 zip，包含 `SAM.Game.exe` 与 `SAM.Picker.exe`                                                               |
 | `sculta`                                 | 官方 npm/WASM 包，依赖 Node.js 18+，提供 `sculta` 与 `sculta-mcp` 命令                                                                 |
 | `fanqie-novel-downloader`                | Windows x64 单文件便携版（未签名）                                                                                                     |
 | `komari-agent`                           | 单文件可执行（x86 / x64 / ARM64）；配置持久化到 `persist\komari-agent\config.json`                                                    |
+| `lume`                                   | Inno Setup 安装包解包为便携目录（x64）；`Data`、`Wallpapers` 走 persist，需要 WebView2 Runtime                                   |
+| `navicat-premium-lite-cs`                | 官方 Inno Setup 安装包解包为便携目录（x64）；设置位于 HKCU 和 `Documents\Navicat`，不受 Scoop persist 管理                    |
 
 ## 注意事项
 
@@ -78,7 +83,14 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 - `openspeedy` 使用变速功能可能触发部分联网游戏的反作弊机制并导致封禁；不要在竞争性联网游戏中使用。
 - `argus` 需要特权服务或替换任务管理器时请用官方安装版；不要从 Scoop 的可写目录安装服务。
 - `fanqie-novel-downloader` 上游未声明许可证；下载内容请遵守版权与平台规则，避免高频请求。
-- `komari-agent` 的 Windows 服务由 nssm 外部托管，Scoop 不自动注册或注销：升级前 `Stop-Service komari-agent`，更新后 `Start-Service komari-agent`；卸载前先 `nssm remove komari-agent confirm`。配置中已禁用 agent 自更新。
+- `unc` 不要在 Scoop 安装下运行 `unc upgrade` 或 `unc uninstall`，否则会覆盖/删除 Scoop 管理的二进制；需要技能时用 `unc skill setup --source "%SCOOP%\apps\unc\current\skills\unc" --yes`。
+- `contextmenumgrplus` 的单文件便携版启动时请求管理员权限，并自带会保留到退出后的注册表写入保护；需要安装驱动或其他软件时先关闭该保护。
+- `agency-agents-app` 从 v0.3.3 起安装器已代码签名；人设会写入检测到的工具配置目录，卸载 Scoop 包不会自动清理。
+- `lume` 解包模式不注册通知身份 MSIX，通知可能回退；需要 WebView2 Runtime，缺失时安装 `extras/webview2`。
+- `navicat-premium-lite-cs` 的连接和设置保存在 HKCU 和 `Documents\Navicat`，卸载前用 Export Connections 导出 `.ncx` 备份；下载使用简体中文 `_cs_` 安装器。
+- `tubatools` 与上游 `luolangaga/scoop-tubatools` 的 `tubatool`（单数）不是同一个包，避免同时安装造成快捷方式或数据混淆。
+- `rust-anything` 上游也有 `erkamyaman/scoop-bucket` 同名包；卸载前先运行 `rust-anything setup --remove`，否则会留下指向已删除 shim 的 agent 配置。
+- `komari-agent` 的 Windows 服务由 nssm 外部托管，Scoop 不自动注册或注销：升级前 `Stop-Service komari-agent`，更新后 `Start-Service komari-agent`；卸载前先 `Stop-Service` 再 `nssm remove komari-agent confirm`。模板默认禁用 agent 自更新，安装后需填写 endpoint/token。
 - `games` bucket 也有同名 `steam-achievement-manager` 清单；要使用本桶版本时请运行 `scoop install lhy/steam-achievement-manager`。
 
 ## 详细文档
@@ -101,15 +113,16 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 
 ## License
 
-本仓库的清单与文档以 MIT 授权。各软件遵循自身许可证：
+本仓库的清单与文档以 Unlicense 授权（见根目录 `LICENSE`）。各软件遵循自身许可证：
 
 
 | 项目                                         | 许可证           |
 | ---------------------------------------------- | ------------------ |
-| 本仓库清单与文档                             | MIT              |
+| 本仓库清单与文档                             | Unlicense        |
 | `patheditor-gui`、`patheditor-cli`、`nascli` | MIT              |
 | `ugos-cli`                                   | GPL-3.0-or-later |
-| `arke`、`argus`                              | AGPL-3.0-only    |
+| `arke`                                       | AGPL-3.0-only    |
+| `argus`                                      | AGPL-3.0-or-later |
 | `unc`、`ugcli`                               | 专有许可         |
 | `aoci-code`                                  | FSL-1.1-MIT      |
 | `agency-agents-app`                          | MIT              |
@@ -124,3 +137,5 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 | `sculta`                                     | GPL-3.0-or-later |
 | `fanqie-novel-downloader`                    | 未声明           |
 | `komari-agent`                               | MIT              |
+| `lume`                                       | AGPL-3.0-only    |
+| `navicat-premium-lite-cs`                    | Freeware         |
