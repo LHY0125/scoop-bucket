@@ -2,7 +2,7 @@
     "version": "3.5.1",
     "description": "Adjust the speed of Windows games",
     "homepage": "https://github.com/game1024/OpenSpeedy",
-    "license": "GPL-3.0",
+    "license": "GPL-3.0-only",
     "architecture": {
         "64bit": {
             "url": "https://github.com/game1024/OpenSpeedy/releases/download/3.5.1/OpenSpeedy-3.5.1-portable-signed.zip",

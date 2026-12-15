@@ -1,5 +1,5 @@
 {
-    "##": "No native Windows release assets are published. Use the official cross-platform npm/WebAssembly package and generate command wrappers before Scoop creates shims.",
+    "##": "No native Windows release assets are published. Use the official cross-platform npm/WebAssembly package and generate command wrappers before Scoop creates shims. The npm tarball has no stable standalone SHA256 checksum file, so autoupdate intentionally omits hash and lets Scoop compute it after download.",
     "version": "0.4.7",
     "description": "Pure-Rust 3D modeling engine for AI agents with CLI and MCP server",
     "homepage": "https://github.com/wrong-nebula/sculta",

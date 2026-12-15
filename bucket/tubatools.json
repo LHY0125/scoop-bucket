@@ -2,7 +2,7 @@
     "version": "1.9.3",
     "description": "Hardware information and diagnostic toolbox for Windows",
     "homepage": "https://tubawinui3.cn/",
-    "license": "GPL-3.0",
+    "license": "GPL-3.0-only",
     "checkver": {
         "github": "https://github.com/luolangaga/tubatools"
     },
@@ -26,10 +26,18 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/luolangaga/tubatools/releases/download/v$version/TubaWinUi3_Portable_$version_x64.zip"
+                "url": "https://github.com/luolangaga/tubatools/releases/download/v$version/TubaWinUi3_Portable_$version_x64.zip",
+                "hash": {
+                    "url": "https://api.github.com/repos/luolangaga/tubatools/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name == 'TubaWinUi3_Portable_$version_x64.zip')].digest"
+                }
             },
             "arm64": {
-                "url": "https://github.com/luolangaga/tubatools/releases/download/v$version/TubaWinUi3_Portable_$version_arm64.zip"
+                "url": "https://github.com/luolangaga/tubatools/releases/download/v$version/TubaWinUi3_Portable_$version_arm64.zip",
+                "hash": {
+                    "url": "https://api.github.com/repos/luolangaga/tubatools/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name == 'TubaWinUi3_Portable_$version_arm64.zip')].digest"
+                }
             }
         }
     }

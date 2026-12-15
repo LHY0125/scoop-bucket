@@ -17,9 +17,8 @@
         "Run 'rust-anything setup --remove' before 'scoop uninstall rust-anything' to remove agent entries; '<file>.rust-anything.bak' backups remain."
     ],
     "checkver": {
-        "url": "https://api.github.com/repos/erkamyaman/rust-anything/releases/latest",
-        "jsonpath": "$.tag_name",
-        "regex": "v?([\\d.]+)"
+        "github": "https://api.github.com/repos/erkamyaman/rust-anything/releases/latest",
+        "regex": "v?([\\d.]+(?:-[0-9A-Za-z.-]+)?)"
     },
     "autoupdate": {
         "architecture": {
