@@ -9,9 +9,9 @@
     Steps:
       1. Query the latest release from api.ugnas.com
       2. Compare it with the version in bucket/unc.json
-      3. Download the Windows amd64 zip and verify SHA256 against checksums.txt
-      4. Confirm unc-v<version>-windows-amd64/unc.exe exists in the archive
-      5. Rewrite version, url, hash and extract_dir in the manifest
+      3. Download the Windows amd64 and arm64 zips and verify SHA256 against checksums.txt
+      4. Confirm unc-v<version>-windows-<arch>/unc.exe exists in each archive
+      5. Rewrite version, urls, hashes and extract_dir in the manifest
       6. Run verify-manifest.ps1 (unless -SkipVerify)
 
     This file is intentionally ASCII-only: CI tokenizes .ps1 files with
@@ -176,52 +176,70 @@ if ($currentVersion -eq $latestVersion -and -not $Force) {
     exit 0
 }
 
-$zipName = "unc-v$latestVersion-windows-amd64.zip"
-$extractDir = "unc-v$latestVersion-windows-amd64"
-$zipUrl = "$downloadBase/v$latestVersion/$zipName"
+$architectures = @(
+    @{ Key = '64bit'; Suffix = 'amd64' }
+    @{ Key = 'arm64'; Suffix = 'arm64' }
+)
 $checksumsUrl = "$downloadBase/v$latestVersion/checksums.txt"
 
 if ($release.PSObject.Properties.Name -contains 'assets') {
     $assets = @($release.assets)
-    if ($assets -notcontains $zipName) {
-        throw "Release $tag does not list $zipName. Assets: $($assets -join ', ')"
+    foreach ($arch in $architectures) {
+        $expectedName = "unc-v$latestVersion-windows-$($arch.Suffix).zip"
+        if ($assets -notcontains $expectedName) {
+            throw "Release $tag does not list $expectedName. Assets: $($assets -join ', ')"
+        }
     }
 }
 
 $tmp = Join-Path $env:TEMP ('unc-update-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+$results = @{}
 try {
-    Write-Step "Downloading $zipUrl"
-    $zipPath = Join-Path $tmp $zipName
-    Invoke-DownloadWithRetry -Uri $zipUrl -OutFile $zipPath
-    $actualHash = Get-Sha256 -Path $zipPath
-    Write-Host "    sha256: $actualHash"
-
     Write-Step "Fetching $checksumsUrl"
     $checksums = (Invoke-WebRequest -Uri $checksumsUrl -UseBasicParsing -TimeoutSec 30).Content
-    $expectedHash = Get-ExpectedHash -Text $checksums -FileName $zipName
-    if (-not $expectedHash) {
-        throw "checksums.txt has no entry for $zipName"
-    }
-    Write-Host "    expected: $expectedHash"
-    if ($actualHash -ne $expectedHash) {
-        throw 'SHA256 mismatch: the downloaded zip differs from checksums.txt.'
-    }
-    Write-Host '    hash matches checksums.txt' -ForegroundColor Green
 
-    Write-Step 'Checking archive layout'
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
-    try {
-        $entryName = "$extractDir/unc.exe"
-        $entry = $archive.Entries | Where-Object { $_.FullName -eq $entryName } | Select-Object -First 1
-        if (-not $entry) {
-            $first = @($archive.Entries | Select-Object -First 10 | ForEach-Object { $_.FullName })
-            throw "Archive does not contain $entryName. First entries: $($first -join ', ')"
+    foreach ($arch in $architectures) {
+        $zipName = "unc-v$latestVersion-windows-$($arch.Suffix).zip"
+        $extractDir = "unc-v$latestVersion-windows-$($arch.Suffix)"
+        $zipUrl = "$downloadBase/v$latestVersion/$zipName"
+
+        Write-Step "Downloading $zipUrl"
+        $zipPath = Join-Path $tmp $zipName
+        Invoke-DownloadWithRetry -Uri $zipUrl -OutFile $zipPath
+        $actualHash = Get-Sha256 -Path $zipPath
+        Write-Host "    sha256: $actualHash"
+
+        $expectedHash = Get-ExpectedHash -Text $checksums -FileName $zipName
+        if (-not $expectedHash) {
+            throw "checksums.txt has no entry for $zipName"
         }
-        Write-Host "    found $entryName" -ForegroundColor Green
-    } finally {
-        $archive.Dispose()
+        Write-Host "    expected: $expectedHash"
+        if ($actualHash -ne $expectedHash) {
+            throw "SHA256 mismatch for ${zipName}: the downloaded zip differs from checksums.txt."
+        }
+        Write-Host '    hash matches checksums.txt' -ForegroundColor Green
+
+        Write-Step "Checking archive layout for $($arch.Key)"
+        $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+        try {
+            $entryName = "$extractDir/unc.exe"
+            $entry = $archive.Entries | Where-Object { $_.FullName -eq $entryName } | Select-Object -First 1
+            if (-not $entry) {
+                $first = @($archive.Entries | Select-Object -First 10 | ForEach-Object { $_.FullName })
+                throw "Archive does not contain $entryName. First entries: $($first -join ', ')"
+            }
+            Write-Host "    found $entryName" -ForegroundColor Green
+        } finally {
+            $archive.Dispose()
+        }
+
+        $results[$arch.Key] = @{
+            Url = $zipUrl
+            Hash = $actualHash
+            ExtractDir = $extractDir
+        }
     }
 } finally {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
@@ -230,31 +248,46 @@ try {
 $newRaw = $raw
 $newRaw = $newRaw.Replace('"version": "' + $currentVersion + '"', '"version": "' + $latestVersion + '"')
 $newRaw = $newRaw.Replace('/v' + $currentVersion + '/', '/v' + $latestVersion + '/')
-$newRaw = $newRaw.Replace('unc-v' + $currentVersion + '-windows-amd64', 'unc-v' + $latestVersion + '-windows-amd64')
-$hashRegex = [regex]'"hash":\s*"[0-9a-fA-F]{64}"'
-$newRaw = $hashRegex.Replace($newRaw, '"hash": "' + $actualHash + '"', 1)
+foreach ($arch in $architectures) {
+    $oldName = 'unc-v' + $currentVersion + '-windows-' + $arch.Suffix
+    $newName = 'unc-v' + $latestVersion + '-windows-' + $arch.Suffix
+    $newRaw = $newRaw.Replace($oldName, $newName)
+    $result = $results[$arch.Key]
+    $hashPattern = '("' + [regex]::Escape($arch.Key) + '"\s*:\s*\{[^}]*?"hash"\s*:\s*")[0-9a-fA-F]{64}(")'
+    $hashRegex = [regex]::new($hashPattern)
+    $newRaw = $hashRegex.Replace($newRaw, '${1}' + $result['Hash'] + '${2}', 1)
+}
 
 $newJson = $newRaw | ConvertFrom-Json
-$newArch = $newJson.architecture.'64bit'
 if ($newJson.version -ne $latestVersion) {
     throw 'Failed to replace "version" in the manifest.'
 }
-if ($newArch.hash -ne $actualHash) {
-    throw 'Failed to replace the static "hash" in the manifest.'
-}
-if ($newArch.extract_dir -ne $extractDir) {
-    throw 'Failed to replace "extract_dir" in the manifest.'
-}
-if ($newArch.url -ne $zipUrl) {
-    throw 'Failed to replace the static "url" in the manifest.'
+foreach ($arch in $architectures) {
+    $newArch = $newJson.architecture.PSObject.Properties[$arch.Key].Value
+    if (-not $newArch) {
+        throw "Manifest is missing architecture '$($arch.Key)'."
+    }
+    $result = $results[$arch.Key]
+    if ($newArch.hash -ne $result['Hash']) {
+        throw "Failed to replace the static hash for '$($arch.Key)'."
+    }
+    if ($newArch.extract_dir -ne $result['ExtractDir']) {
+        throw "Failed to replace extract_dir for '$($arch.Key)'."
+    }
+    if ($newArch.url -ne $result['Url']) {
+        throw "Failed to replace the static url for '$($arch.Key)'."
+    }
 }
 
 if ($DryRun) {
     Write-Host ''
     Write-Host "Dry run: would update $currentVersion -> $latestVersion" -ForegroundColor Yellow
-    Write-Host "    url:         $zipUrl"
-    Write-Host "    hash:        $actualHash"
-    Write-Host "    extract_dir: $extractDir"
+    foreach ($arch in $architectures) {
+        $result = $results[$arch.Key]
+        Write-Host "    [$($arch.Key)] url:         $($result['Url'])"
+        Write-Host "    [$($arch.Key)] hash:        $($result['Hash'])"
+        Write-Host "    [$($arch.Key)] extract_dir: $($result['ExtractDir'])"
+    }
     Write-Host 'Manifest not modified.' -ForegroundColor Yellow
     exit 0
 }
