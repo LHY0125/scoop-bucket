@@ -2,6 +2,10 @@
 
 以下按应用排列；[README 的注意事项](../README.md#注意事项) 汇总主要风险，详细说明在各节。
 
+## patheditor-gui
+
+便携 zip 解压即用，不写注册表和卸载项；运行需要 Windows 10+（自带 WebView2），编辑系统 PATH 时需要管理员权限。
+
 ## termix-cli
 
 单文件二进制（Node SEA，不需要 Node.js），要求 Termix 2.9 及以上，且服务端已启用对应插件；认证优先读 `TERMIX_URL` / `TERMIX_API_KEY` 等环境变量，配置落在 `%APPDATA%\termix`。
@@ -44,7 +48,7 @@ Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 
 
 ## unc
 
-包内附带 `skills/unc`；需要时运行 `unc skill setup --source "%SCOOP%\apps\unc\current\skills\unc" --yes`。不要在 Scoop 安装下运行 `unc upgrade` 或 `unc uninstall`：它们会覆盖或删除 Scoop 管理的二进制。该包不走 Excavator，使用 `.claude/skills/scoop-bucket/scripts/update-unc.ps1` 本地更新。
+包内附带 `skills/unc`；需要时运行 `unc skill setup --source "%SCOOP%\apps\unc\current\skills\unc" --yes`。不要在 Scoop 安装下运行 `unc upgrade` 或 `unc uninstall`：它们会覆盖或删除 Scoop 管理的二进制。清单提供 x64 / ARM64；该包不走 Excavator，使用 `.claude/skills/scoop-bucket/scripts/update-unc.ps1` 本地更新，脚本会同时下载并校验两个架构。
 
 ## lume
 
@@ -52,7 +56,7 @@ Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 
 
 ## navicat-premium-lite-cs
 
-这是 Navicat Premium Lite 的简体中文构建（下载文件名使用 `_cs_`），不要换成英文 `_en_` 安装器。连接和设置保存在 `HKCU\Software\PremiumSoft`，配置文件和日志默认在 `Documents\Navicat`，Scoop 的 `persist` 无法保存它们；卸载前请用 `File -> Export Connections` 导出 `.ncx` 备份。`checkver` 读取 Navicat Premium 的发布说明，下载地址是不带版本号的 Lite 安装器，升级时需留意版本/哈希漂移。
+这是 Navicat Premium Lite 的简体中文构建（下载文件名使用 `_cs_`），不要换成英文 `_en_` 安装器。连接和设置保存在 `HKCU\Software\PremiumSoft`，配置文件和日志默认在 `Documents\Navicat`，Scoop 的 `persist` 无法保存它们；卸载前请用 `File -> Export Connections` 导出 `.ncx` 备份。Premium Lite 的产品页和下载页没有独立版本号或发布说明，均指向共享的 Navicat Premium 发布说明页，因此 `checkver` 继续读取该共享页面；下载地址是不带版本号的 Lite 安装器，升级时需核实 Lite 版本并留意哈希漂移。
 
 ## openspeedy
 
@@ -74,13 +78,13 @@ Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 
 
 ## fanqie-novel-downloader
 
-上游未声明软件许可证，公开构建工作流从私有仓库检出应用源码；便携版会自行原位更新，建议用 `scoop update fanqie-novel-downloader` 保持版本记录一致。Windows 程序未做 Authenticode 签名。下载内容请遵守版权与平台规则，避免高频请求。
+上游未声明软件许可证，公开构建工作流从私有仓库检出应用源码；便携版会自行原位更新，建议用 `scoop update fanqie-novel-downloader` 保持版本记录一致。清单提供 Windows x64 / ARM64 单文件便携版，均未做 Authenticode 签名。下载内容请遵守版权与平台规则，避免高频请求。
 
 ## komari-agent
 
 单文件探针，`persist` 声明 `config.json`。全新安装/重装时，`pre_install` 在 `$persist_dir\config.json` 不存在的情况下向 `$dir\config.json` 写入合法模板（`endpoint`、`token` 为空，`disable_auto_update: true`，`memory_include_cache` 和 `enable_gpu` 为 `true`），随后 Scoop 将其移入 persist 并建立硬链接。安装后编辑 `persist\komari-agent\config.json` 填入 `endpoint` 和 `token`，再注册/启动服务；如果服务已运行，修改配置后执行 `Restart-Service komari-agent`。旧版本可能遗留名为 `config.json` 的目录，`pre_install` 会发出警告且不会自动删除，需手动清理。
 
-Windows 服务由 nssm 外部托管：Scoop 虽有运行进程检测，但对 LocalSystem 服务不可靠，升级前必须先 `Stop-Service komari-agent`，再 `scoop update komari-agent`，完成后 `Start-Service komari-agent`。卸载前先 `Stop-Service komari-agent`，再用 `nssm remove komari-agent confirm` 注销服务。模板默认禁用 agent 内置自更新，统一用 Scoop 更新。
+Windows 服务由 nssm 外部托管：Scoop 虽有运行进程检测，但对 LocalSystem 服务不可靠，升级前必须先 `Stop-Service komari-agent`，再 `scoop update komari-agent`，完成后 `Start-Service komari-agent`。卸载前先 `Stop-Service komari-agent`，再用 `nssm remove komari-agent confirm` 注销服务。`pre_uninstall` 只检查并警告，不会自动停止或删除服务，也不会阻止卸载；若忽略警告继续卸载，运行中的服务可能导致卸载中途失败，已停止但未注销的服务会残留并指向已删除的程序。模板默认禁用 agent 内置自更新，统一用 Scoop 更新。
 
 ## tubatools
 
