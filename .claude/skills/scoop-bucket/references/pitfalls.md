@@ -422,9 +422,9 @@ $out = & .\bin\checkver.ps1 -App $m 6>&1 | Out-String
 & .\bin\checkver.ps1 -App (Resolve-Path '.\bucket\<app>.json').Path
 ```
 
-### 4.4 `lhy` 桶注册的是 git 远端
+### 4.4 `crate` 桶注册的是 git 远端
 
-Scoop 有自己的一份 clone（`<SCOOP>\buckets\lhy`）。**工作区里未推送的清单，`scoop checkver <app>` 看不到** —— 查清单要用文件路径形式（4.3）。
+Scoop 有自己的一份 clone（`<SCOOP>\buckets\crate`）。**工作区里未推送的清单，`scoop checkver <app>` 看不到** —— 查清单要用文件路径形式（4.3）。
 
 ---
 

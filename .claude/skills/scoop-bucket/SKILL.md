@@ -1,13 +1,13 @@
 ---
 name: scoop-bucket
-description: 维护 LHY0125 个人 Scoop bucket（lhy 桶）清单的规范流程，覆盖新增应用、人工更新版本、移除应用三类操作，含 manifest 撰写要点、checkver/autoupdate 模式选择、哈希三方交叉校验与 CI 规则复现。Use when 用户要求添加应用/新包到 scoop bucket、更新 bucket 中某应用版本、从 bucket 移除应用、编写或修改 scoop manifest，或提到 lhy bucket、scoop-bucket 仓库、checkver、autoupdate、bucket 清单、scoop manifest。
+description: 维护 crate Scoop bucket 清单的规范流程，覆盖新增应用、人工更新版本、移除应用三类操作，含 manifest 撰写要点、checkver/autoupdate 模式选择、哈希三方交叉校验与 CI 规则复现。Use when 用户要求添加应用/新包到 scoop bucket、更新 bucket 中某应用版本、从 bucket 移除应用、编写或修改 scoop manifest，或提到 crate bucket、scoop-crate 仓库、checkver、autoupdate、bucket 清单、scoop manifest。
 ---
 # Scoop Bucket 清单维护
 
 
 | 项       | 值                                                                                                   |
 | ---------- | ------------------------------------------------------------------------------------------------------ |
-| 仓库     | `D:\Code\doing_exercises\programs\scoop-bucket`（桶名 `lhy`，分支 `master`，清单在 `bucket/*.json`） |
+| 仓库     | `D:\Code\doing_exercises\programs\scoop-bucket`（桶名 `crate`，分支 `master`，清单在 `bucket/*.json`） |
 | 校验脚本 | `scripts/verify-manifest.ps1`（本 skill 自带）                                                       |
 | CI       | `.github/workflows/ci.yml` → `bin/test.ps1`（Pester，powershell + pwsh 双矩阵）                     |
 | 自动更新 | `.github/workflows/excavator.yml`，每 4 小时自动跟进新版本                                           |
@@ -118,7 +118,7 @@ $after = (Get-FileHash $m -Algorithm SHA256).Hash
 ```powershell
 Set-Location 'D:\Code\doing_exercises\programs\scoop-bucket'
 git pull --ff-only
-gh run list --repo LHY0125/scoop-bucket --limit 5      # 看 Excavator 是否已跟到新版本
+gh run list --repo LHY0125/scoop-crate --limit 5       # 看 Excavator 是否已跟到新版本
 ```
 
 仅在下列情况人工介入：上游改了 asset 命名、换了下载源、或需调整 `checkver` 策略。

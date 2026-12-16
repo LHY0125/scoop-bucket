@@ -1,12 +1,12 @@
-# LHY0125 Scoop Bucket
+# Crate Scoop Bucket
 
-个人 [Scoop](https://scoop.sh) bucket（桶名 `lhy`）：收录自有项目，以及日常使用的第三方工具。
+个人 [Scoop](https://scoop.sh) bucket（桶名 `crate`）：收录自有项目，以及日常使用的第三方工具。
 
 ## 快速开始
 
 ```powershell
-scoop bucket add lhy https://github.com/LHY0125/scoop-bucket
-scoop install lhy/<app>    # <app> 取下方清单中的名字
+scoop bucket add crate https://github.com/LHY0125/scoop-crate
+scoop install crate/<app>    # <app> 取下方清单中的名字
 ```
 
 ## 应用清单
@@ -91,7 +91,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 - `tubatools` 与上游 `luolangaga/scoop-tubatools` 的 `tubatool`（单数）不是同一个包，避免同时安装造成快捷方式或数据混淆。
 - `rust-anything` 上游也有 `erkamyaman/scoop-bucket` 同名包；卸载前先运行 `rust-anything setup --remove`，否则会留下指向已删除 shim 的 agent 配置。
 - `komari-agent` 的 Windows 服务由 nssm 外部托管，Scoop 不自动注册或注销：升级前 `Stop-Service komari-agent`，更新后 `Start-Service komari-agent`；卸载前先 `Stop-Service` 再 `nssm remove komari-agent confirm`。`pre_uninstall` 会在服务仍存在时发出警告但不会阻止卸载：忽略警告可能导致运行中的服务使卸载中途失败，或留下指向已删除程序的残留服务。模板默认禁用 agent 自更新，安装后需填写 endpoint/token。
-- `games` bucket 也有同名 `steam-achievement-manager` 清单；要使用本桶版本时请运行 `scoop install lhy/steam-achievement-manager`。
+- `games` bucket 也有同名 `steam-achievement-manager` 清单；要使用本桶版本时请运行 `scoop install crate/steam-achievement-manager`。
 
 ## 详细文档
 
@@ -105,7 +105,7 @@ scoop install lhy/<app>    # <app> 取下方清单中的名字
 
 - [PathEditor](https://github.com/LHY0125/PathEditor)（`patheditor-*` 上游）
 - [ugreen-nas-cli](https://github.com/LHY0125/ugreen-nas-cli)（`nascli` 上游）
-- [Bucket Issues](https://github.com/LHY0125/scoop-bucket/issues)
+- [Bucket Issues](https://github.com/LHY0125/scoop-crate/issues)
 
 ## 维护
 

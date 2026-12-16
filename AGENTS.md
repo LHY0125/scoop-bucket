@@ -2,14 +2,14 @@
 
 ## 项目概览 / Project Overview
 
-`lhy` 是 LHY0125 的个人 Scoop bucket，基于 `ScoopInstaller/BucketTemplate`。仓库的产品是 `bucket/` 下的 Scoop 清单，不负责编译或构建所分发的应用。每个清单描述上游下载地址、哈希、安装行为和版本更新规则。
+`crate` 是 LHY0125 的 Scoop bucket，基于 `ScoopInstaller/BucketTemplate`。仓库的产品是 `bucket/` 下的 Scoop 清单，不负责编译或构建所分发的应用。每个清单描述上游下载地址、哈希、安装行为和版本更新规则。
 
 本文件只保留仓库级约定和导航；新增、更新、移除应用的完整流程与已知问题见 `.claude/skills/scoop-bucket/`。
 
 ## 架构与数据流 / Architecture & Data Flow
 
-1. `scoop bucket add lhy ...` 把本仓库注册为 Scoop 独立的 `buckets/lhy` 克隆。
-2. `scoop install lhy/<app>` 读取 `bucket/<app>.json`，选择对应架构，下载并校验产物，再按清单执行解压、创建 shim/快捷方式和持久化目录。
+1. `scoop bucket add crate ...` 把本仓库注册为 Scoop 独立的 `buckets/crate` 克隆。
+2. `scoop install crate/<app>` 读取 `bucket/<app>.json`，选择对应架构，下载并校验产物，再按清单执行解压、创建 shim/快捷方式和持久化目录。
 3. `checkver` 读取上游版本信息；定时 Excavator 工作流按 `20 */4 * * *` 运行，读取每个清单的 `autoupdate` 块，并可能提交形如 `<app>: Update to version <version>` 的版本更新。
 4. CI 在 Windows 上分别用 Windows PowerShell（`powershell`）和 PowerShell 7（`pwsh`）运行 BucketTemplate 测试套件。
 
