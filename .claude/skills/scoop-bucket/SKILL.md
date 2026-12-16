@@ -73,20 +73,24 @@ Get-ChildItem "$t\x"
 参考 `bucket/` 下同类清单，或 `bucket/app-name.json.template`。字段速查见 pitfalls 第二节。
 
 - `checkver`：
-  - homepage 是 GitHub 仓库时才写 `"checkver": "github"`。
-  - homepage 是官网时写显式对象：`"checkver": { "github": "https://github.com/<owner>/<repo>" }`，否则校验第 5 项会报 homepage 不是 GitHub URL。
+  - 简单场景：homepage 是 GitHub 仓库时可写 `"checkver": "github"`；homepage 是官网时写显式对象 `"checkver": { "github": "https://github.com/<owner>/<repo>" }`，否则校验第 5 项会报 homepage 不是 GitHub URL。
+  - 需要自定义 `regex` 或 prerelease 列表时，把 `github` 值固定为 API URL（latest 用 `https://api.github.com/repos/<owner>/<repo>/releases/latest`；全部 prerelease 用 `https://api.github.com/repos/<owner>/<repo>/releases` + `jsonpath: "$[0].tag_name"`）。这样有 `GH_TOKEN` 时自动带 token，无 token 时仍请求 API；不要只写 `github.com` 仓库地址，否则无 token 的 HTML 回退可能被自定义正则误匹配页面数字。
   - 哈希源优先 `SHA256SUMS`/`.sha256`；没有校验文件时可省略 `autoupdate.hash`，由 Scoop 下载后计算 SHA256；直链且没有 API 时，可抓官方文档页做 `checkver`，并在 `##` 写清原因。
-- 免安装版仍可能自更新或安装特权服务：把限制写进 `notes`/README/docs；需要清理服务时用 `pre_uninstall`，参考 `bucket/arke.json`、`bucket/argus.json`。
-- `pre_uninstall` 优先用上游文档给出的命令；不要凭空写复杂清理脚本。
+- 免安装版仍可能自更新或安装特权服务：把限制写进 `notes`/README/docs；需要清理服务时用 `pre_uninstall`，参考 `bucket/arke.json`、`bucket/argus.json`，并用 `if ($cmd -eq 'uninstall') { ... }` 保护，避免 `scoop update` 触发卸载提示或动作。
+- `pre_uninstall` 优先用上游文档给出的命令；不要凭空写复杂清理脚本。`warn`/`error` 只打印不终止；需要阻止安装/卸载时用 `abort`（如 `contextmenumgrplus` 的 beta 冲突检查），仅警告时在 `notes`/README/docs 写清忽略后果（如 `komari-agent` 服务残留）。
 
 ### A4 校验
 
 ```powershell
 Set-Location 'D:\Code\doing_exercises\programs\scoop-bucket'
 & '.\.claude\skills\scoop-bucket\scripts\verify-manifest.ps1' -ManifestPath '.\bucket\<app>.json'
+# 修改了任意架构字段时，遍历清单声明的全部架构
+& '.\.claude\skills\scoop-bucket\scripts\verify-manifest.ps1' -ManifestPath '.\bucket\<app>.json' -AllArchitectures
 ```
 
-覆盖 9 项：schema、必填字段、文件级规则、checkver、URL 可达性、哈希实测、包内 `bin` 目标、`notes` 路径。离线自检加 `-SkipNetwork`。
+覆盖 9 项：schema、必填字段、文件级规则、checkver、URL 可达性、哈希实测、包内 `bin` 目标、`notes` 路径。步骤 7/8 默认只下载并校验当前主机架构；`-AllArchitectures` 会遍历所有架构（大包如 `tubatools` 较慢）。下载默认超时 300 秒，可用 `-DownloadTimeoutSec <秒>` 调整；离线自检加 `-SkipNetwork`。
+
+- checkver 走 GitHub API 时，本地建议设置 `GH_TOKEN` 或 `scoop config gh_token` 避免匿名限流；迁移/修改 `checkver` 后同时验证带 token 与无 token 两种情况。
 
 - 再做一次自动更新稳定性检查：
 
@@ -138,7 +142,7 @@ Set-Location 'D:\Code\doing_exercises\programs\Scoop-Bucket'
 & '.\.claude\skills\scoop-bucket\scripts\update-unc.ps1'
 ```
 
-脚本流程：查 latest → 下载 Windows zip → 与同目录 `checksums.txt` 交叉校验 → 确认包内 `unc.exe` → 改写 `version`/`url`/`hash`/`extract_dir` → 跑校验（失败则还原清单）。
+脚本流程：查 latest → 同时下载 amd64/arm64 两个 Windows zip → 与同目录 `checksums.txt` 分别交叉校验 → 确认各自包内 `unc.exe` → 改写两个架构的 `version`/`url`/`hash`/`extract_dir` → 跑校验（失败则还原清单）。
 
 `-Force` 对当前版本重新校验并重写；`-SkipVerify` 跳过最后的校验。
 

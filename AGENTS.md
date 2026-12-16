@@ -83,7 +83,8 @@ $m = (Resolve-Path '.\bucket\<app>.json').Path
 
 ## 测试与质量保障 / Testing & QA
 
-- 修改清单后，对该清单运行 `verify-manifest.ps1`，要求 `FAIL 0`。它检查 JSON/schema 与必填字段、仓库文件规则、checkver、URL 可达性、实际下载哈希、压缩包内 `bin`/快捷方式目标，以及已安装应用的 `notes` 路径。默认检查需要 Scoop、网络和 7-Zip（Scoop 自带或 `PATH` 中的 `7z`）。`-SkipNetwork` 只做本地检查，不验证上游状态和产物字节。
+- 修改清单后，对该清单运行 `verify-manifest.ps1`，要求 `FAIL 0`。它检查 JSON/schema 与必填字段、仓库文件规则、checkver、URL 可达性、实际下载哈希、压缩包内 `bin`/快捷方式目标，以及已安装应用的 `notes` 路径。步骤 7/8 默认只下载并校验当前主机架构；修改多架构清单时加 `-AllArchitectures`，可用 `-DownloadTimeoutSec` 调整下载超时（默认 300 秒）。默认检查需要 Scoop、网络和 7-Zip（Scoop 自带或 `PATH` 中的 `7z`）。`-SkipNetwork` 只做本地检查，不验证上游状态和产物字节。
+- 修改 checkver 后同时验证带 `GH_TOKEN` 与无 token 两种情况；本地建议设置 `GH_TOKEN` 或 `scoop config gh_token`，避免 GitHub API 匿名限流。
 - 检查自动更新稳定性：记录清单文件哈希，运行 `bin/checkver.ps1 -App <清单绝对路径> -ForceUpdate`，确认只改动了与版本相关的字段；如果本来就是最新版本，文件应保持不变。
 - 完整 CI 是 `bin/test.ps1`，运行整个上游 Pester 套件，需要 Pester >= 5.2.0 和 BuildHelpers >= 2.0.1；没有按清单筛选的 Pester 选择器。
 - CI 还会检查 UTF-8 无 BOM、结尾换行、无行尾空格/Tab、无 0 字节文件；CRLF 检查适用于非 YAML 文本文件。PowerShell 字符串字面量必须保持 ASCII 安全：CI 用 Windows PowerShell 5.1 按 runner 的 ANSI 代码页解析脚本，中文注释安全，但非 ASCII 字符串字面量可能被误读成智能引号。不要用添加 BOM 的方式绕过。

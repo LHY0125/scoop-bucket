@@ -14,11 +14,11 @@ GitHub 的 `/releases/latest` 端点**不返回被标记为 prerelease 的发布
 gh api repos/<owner>/<repo>/releases/latest --jq '.tag_name'   # 404 ⇒ 命中此坑
 ```
 
-改用列表端点取最新一条：
+改用列表端点取最新一条，并通过 `github` 字段固定 API URL，让 Scoop 在有 token 时自动带认证：
 
 ```json
 "checkver": {
-    "url": "https://api.github.com/repos/<owner>/<repo>/releases",
+    "github": "https://api.github.com/repos/<owner>/<repo>/releases",
     "jsonpath": "$[0].tag_name",
     "regex": "v?([\\d.]+(?:-[0-9A-Za-z.-]+)?)"
 }
@@ -86,6 +86,17 @@ ERROR ... checkver expects homepage to be a valid GitHub repository URL
     "github": "https://github.com/<owner>/<repo>"
 }
 ```
+
+需要自定义 `regex`/`jsonpath` 时，`github` 值要写成 API URL：
+
+```json
+"checkver": {
+    "github": "https://api.github.com/repos/<owner>/<repo>/releases/latest",
+    "regex": "v?([\\d.]+(?:-[0-9A-Za-z.-]+)?)"
+}
+```
+
+原因：无 token 时 `https://github.com/...` 会回退到 HTML 页面，自定义正则会匹配页面里的任意数字（实测 `patheditor-gui` 被解析成 `11`）；API URL 无 token 时仍请求 API，有 token 时 Scoop 自动注入 Authorization。prerelease 列表用 `.../releases` 配 `jsonpath: "$[0].tag_name"`。修改 checkver 后要分别测带/不带 token。
 
 ### 1.7 同版本覆盖资源会让哈希漂移
 
@@ -174,6 +185,12 @@ portable 只表示“单文件运行”，不等于无副作用。Arke / Argus �
 - 内置更新器（Arke 识别 Scoop；Argus 免安装版不支持应用内更新）。
 
 清单要把这些写进 `notes` / README / docs；需要清理时用 `pre_uninstall`（参考 `bucket/arke.json`）。Scoop 目录允许当前用户写入时，免安装版安装特权服务有提权风险，应明确提示用户改用官方安装版。
+
+### 2.6 hook 的 `$cmd` 保护与 `warn`/`error`/`abort`
+
+- `pre_install` / `pre_uninstall` 里可读取动态作用域的 `$cmd`（`update`、`uninstall` 等）。清理/警告 hook 用 `if ($cmd -eq 'uninstall') { ... }` 保护，避免 `scoop update` 时重复提示或误清理（`argus`、`komari-agent`、`lume` 均采用此模式）。
+- `warn` 和 `error` 在 Scoop 里只打印，不会中止流程；`abort` 打印后以非零退出码终止。需要阻止安装/卸载（如互斥包冲突）时用 `abort`，不要写 `error ...; exit 1`。
+- 只做警告时，在警告文本以及 `notes`/README/docs 写清忽略后果（例如 `komari-agent` 忽略服务警告可能导致卸载中途失败或残留服务）。
 
 ---
 
@@ -457,3 +474,13 @@ $txt = $txt.Replace('"license": "X",', '')                          # 删字段
 **踩过的坑**：在临时空仓库里测试，`aoci init` 会创建 `.gitattributes` 并设为 `eol=lf`，据此推断"它必然打红 scoop-bucket 的 CI"。实际对已有 `.gitattributes` 的仓库它**原样保留**，警告不成立。
 
 空仓库样本能回答"会发生什么"，**回答不了"什么时候不发生"**。涉及关键决策时要在实际目标上验证。
+
+### 5.5 `verify-manifest.ps1` 默认只验证当前主机架构
+
+步骤 7/8 默认根据 `PROCESSOR_ARCHITECTURE` 只下载并校验当前架构；x64 机器上 `FAIL 0` 不代表 arm64 URL/hash/包内目标正确。修改任意架构字段时加 `-AllArchitectures`（可选 `-DownloadTimeoutSec`，默认 300 秒规避网络卡死）：
+
+```powershell
+& '.\.claude\skills\scoop-bucket\scripts\verify-manifest.ps1' -ManifestPath '.\bucket\<app>.json' -AllArchitectures
+```
+
+多架构清单在 `-AllArchitectures` 下的输出会带 `[64bit]`/`[arm64]` 前缀；大包（如 `tubatools`）耗时较长，可按需使用。

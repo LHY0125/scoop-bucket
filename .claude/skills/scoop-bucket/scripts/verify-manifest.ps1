@@ -14,6 +14,8 @@
       8. 解压列出压缩包内容，确认 bin/shortcuts 指向的文件确实存在
       9. notes 里 $dir 占位符路径的存在性（仅当该应用已安装）
 
+    步骤 7/8 默认只校验当前主机架构；加 -AllArchitectures 可遍历清单声明的全部架构。
+
     ⚠ 本文件必须保持「字符串字面量纯 ASCII」。
     CI 的 Code Syntax 测试跑在 Windows PowerShell 5.1 上，它用 Get-Content 按系统
     ANSI 代码页读取本文件。cp1252 下字节 0x91-0x94 会解成 ' ' " " 四个智能引号，
@@ -34,8 +36,18 @@
 .PARAMETER SkipDownload
     跳过产物下载与哈希实测（步骤 7/8），保留 checkver/checkurls
 
+.PARAMETER AllArchitectures
+    步骤 7/8 遍历清单中声明的所有架构，而不是只校验当前主机架构。
+
+.PARAMETER DownloadTimeoutSec
+    步骤 7 下载产物的超时时间（秒），默认 300。
+
 .EXAMPLE
     .\verify-manifest.ps1 -ManifestPath '.\bucket\foo.json'
+
+.EXAMPLE
+    # 校验清单声明的全部架构
+    .\verify-manifest.ps1 -ManifestPath '.\bucket\foo.json' -AllArchitectures
 
 .EXAMPLE
     # 离线快速检查，只跑本地规则
@@ -49,7 +61,11 @@ param(
     [string] $BucketRepo,
 
     [switch] $SkipNetwork,
-    [switch] $SkipDownload
+    [switch] $SkipDownload,
+    [switch] $AllArchitectures,
+
+    [ValidateRange(1, 3600)]
+    [int] $DownloadTimeoutSec = 300
 )
 
 $ErrorActionPreference = 'Stop'
@@ -241,151 +257,171 @@ if ($SkipDownload -or $SkipNetwork) {
     Add-Skip '7. Hash check' 'skipped (-SkipDownload or -SkipNetwork)'
     Add-Skip '8. Archive contents' 'skipped (-SkipDownload or -SkipNetwork)'
 } else {
-    # 只校验当前架构（按 PROCESSOR_ARCHITECTURE 选，缺则退回 64bit）
-    $archKey = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -and $json.architecture.arm64) { 'arm64' } else { '64bit' }
-    $arch = $json.architecture.$archKey
-    $tmp = Join-Path $env:TEMP ("verify-$appName-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
-    New-Item -ItemType Directory -Path $tmp -Force | Out-Null
-    try {
-        # 从 URL 推断文件名（处理 #/ 重命名语法：取 # 前部分）
-        $url = ($arch.url -split '#')[0]
-        $fileName = Split-Path $url -Leaf
-        $dest = Join-Path $tmp $fileName
-        Write-Host "  downloading: $url" -ForegroundColor DarkGray
-        Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing -MaximumRedirection 5
-
-        $actual = (Get-Sha256 $dest)
-        $declared = ($arch.hash -replace '^sha256:', '').ToLower()
-        Add-Result '7. Hash check' ($actual -eq $declared) $(if ($actual -eq $declared) { $actual.Substring(0,16) + '...' } else { "declared=$($declared.Substring(0,16))... actual=$($actual.Substring(0,16))..." })
-
-        # 判定「包内文件」。Scoop 的下载/解压规则（lib/decompress.ps1）：
-        #   - URL 带 #/name 片段时，下载物按 name 落盘；
-        #   - 压缩包会解压；裸 .exe 只在清单声明 innosetup 时才解压。
-        # 因此裸 .exe 的「包内文件」只有它自己，不需要 7-Zip。
-        $renameMatch = [regex]::Match($arch.url, '#/(.+)$')
-        $effectiveName = if ($renameMatch.Success) { $renameMatch.Groups[1].Value } else { $fileName }
-        $isInnoSetup = ($fileName -match '\.exe$') -and $json.innosetup
-        $preInstallExtracts = ((@($json.pre_install) -join "`n") -match 'Expand-7zipArchive|Expand-InnoArchive')
-        $isBareExecutable = ($fileName -match '\.exe$') -and -not $isInnoSetup -and -not $preInstallExtracts
-
-        $entries = $null
-        if ($isBareExecutable) {
-            $entries = @($effectiveName)
-            Write-Host "  archive contents (bare executable, not extracted):" -ForegroundColor DarkGray
-        } else {
-            # 解压列出内容。
-            # Inno Setup 用 innounp；其余压缩包用 7-Zip，与 Scoop 自身的解压器一致。
-            # 7-Zip 只认 zip/7z/tar 等，不能从 Inno 的 PE 存根里取 {app} 文件。
-            # 排除 $PLUGINSDIR / $TEMP 与 Scoop 的 pre_install 保持一致，避免把
-            # NSIS 载荷目录当成"包内文件"而误判 bin 目标。
-            $ext = Join-Path $tmp 'x'
-            New-Item -ItemType Directory -Path $ext -Force | Out-Null
-            if ($isInnoSetup) {
-                # 顺序：Scoop 内置 helper -> PATH 上的 innounp。
-                $innoUnp = $null
-                $innoHelper = Join-Path $scoopHome 'apps\innounp\current\innounp.exe'
-                if (Test-Path -LiteralPath $innoHelper) {
-                    $innoUnp = $innoHelper
-                } else {
-                    $cmd = Get-Command innounp -CommandType Application -ErrorAction SilentlyContinue |
-                        Select-Object -First 1
-                    if ($cmd) { $innoUnp = $cmd.Source }
-                }
-                if (-not $innoUnp) {
-                    # 不能记成 SKIP：SKIP 不计入退出码，会让"未验证"被报成 "Safe to commit"。
-                    Add-Result '8. Archive contents' $false 'innounp not found; cannot verify bin/shortcuts targets'
-                } else {
-                    # -c{app} 只取应用目录，不执行安装器脚本或注册表操作。
-                    $null = & $innoUnp -x -q '-c{app}' "-d$ext" $dest 2>&1
-                    if ($LASTEXITCODE -ne 0) {
-                        Add-Result '8. Archive contents' $false "innounp could not extract (exit $LASTEXITCODE)"
-                    } else {
-                        $entries = @(Get-ChildItem -LiteralPath $ext -Recurse -File |
-                            ForEach-Object { $_.FullName.Substring($ext.Length + 1).Replace('\', '/') })
-                        Write-Host "  archive contents:" -ForegroundColor DarkGray
-                    }
-                }
-            } else {
-                # 自行定位 7z：不调用 Scoop 的 Get-HelperPath（本脚本不加载 Scoop 的 lib）。
-                # 顺序：Scoop 内置 helper -> PATH 上的 7z。
-                $sevenZip = $null
-                $helper = Join-Path $scoopHome 'apps\7zip\current\7z.exe'
-                if (Test-Path -LiteralPath $helper) {
-                    $sevenZip = $helper
-                } else {
-                    $cmd = Get-Command 7z -CommandType Application -ErrorAction SilentlyContinue |
-                        Select-Object -First 1
-                    if ($cmd) { $sevenZip = $cmd.Source }
-                }
-                if (-not $sevenZip) {
-                    # 不能记成 SKIP：SKIP 不计入退出码，会让"未验证"被报成 "Safe to commit"。
-                    # 找不到解压器意味着 bin/shortcuts 目标无法核实，必须按失败处理。
-                    Add-Result '8. Archive contents' $false '7-Zip not found; cannot verify bin/shortcuts targets'
-                } else {
-                    $null = & $sevenZip x $dest "-o$ext" '-xr!$PLUGINSDIR' '-xr!$TEMP' '-y' 2>&1
-                    if ($LASTEXITCODE -ne 0) {
-                        Add-Result '8. Archive contents' $false "7-Zip could not extract (exit $LASTEXITCODE)"
-                    } else {
-                        $entries = @(Get-ChildItem -LiteralPath $ext -Recurse -File |
-                            ForEach-Object { $_.FullName.Substring($ext.Length + 1).Replace('\', '/') })
-                        Write-Host "  archive contents:" -ForegroundColor DarkGray
-                    }
-                }
-            }
+    # 默认只校验当前架构（按 PROCESSOR_ARCHITECTURE 选，缺则退回 64bit）；
+    # 加 -AllArchitectures 时遍历清单声明的全部架构。
+    $allArchNames = @($json.architecture.PSObject.Properties.Name)
+    $archKeys = if ($AllArchitectures) {
+        $allArchNames
+    } elseif ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -and $json.architecture.arm64) {
+        @('arm64')
+    } elseif ($json.architecture.'64bit') {
+        @('64bit')
+    } else {
+        @($allArchNames | Select-Object -First 1)
+    }
+    $multiArch = $AllArchitectures -and ($allArchNames.Count -gt 1)
+    foreach ($archKey in $archKeys) {
+        $arch = $json.architecture.$archKey
+        $hashCheckName = if ($multiArch) { "7. Hash check [$archKey]" } else { '7. Hash check' }
+        $archiveCheckName = if ($multiArch) { "8. Archive contents [$archKey]" } else { '8. Archive contents' }
+        if (-not $arch) {
+            Add-Result $hashCheckName $false "architecture '$archKey' not present"
+            Add-Skip $archiveCheckName 'missing architecture'
+            continue
         }
+        $tmp = Join-Path $env:TEMP ("verify-$appName-$archKey-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+        New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+        try {
+            # 从 URL 推断文件名（处理 #/ 重命名语法：取 # 前部分）
+            $url = ($arch.url -split '#')[0]
+            $fileName = Split-Path $url -Leaf
+            $dest = Join-Path $tmp $fileName
+            Write-Host "  downloading: $url" -ForegroundColor DarkGray
+            Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing -MaximumRedirection 5 -TimeoutSec $DownloadTimeoutSec
 
-        if ($null -ne $entries) {
-            $entries | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
+            $actual = (Get-Sha256 $dest)
+            $declared = ($arch.hash -replace '^sha256:', '').ToLower()
+            Add-Result $hashCheckName ($actual -eq $declared) $(if ($actual -eq $declared) { $actual.Substring(0,16) + '...' } else { "declared=$($declared.Substring(0,16))... actual=$($actual.Substring(0,16))..." })
 
-            # 校验 bin / shortcuts 指向的文件确实存在。
-            # bin 支持三种形态：字符串、字符串数组、[源文件, 别名] 对（Scoop 为别名建 shim）。
-            # 别名不是包内文件，只取每个元素的第一个字段；去重避免重复报告。
-            $targets = @()
-            if ($json.bin) {
-                $targets += @($json.bin | ForEach-Object { if ($_ -is [string]) { $_ } else { $_[0] } })
-            }
-            if ($json.shortcuts) { $targets += @($json.shortcuts | ForEach-Object { $_[0] }) }
-            $targets = @($targets | Where-Object { $_ } | Select-Object -Unique)
+            # 判定「包内文件」。Scoop 的下载/解压规则（lib/decompress.ps1）：
+            #   - URL 带 #/name 片段时，下载物按 name 落盘；
+            #   - 压缩包会解压；裸 .exe 只在清单声明 innosetup 时才解压。
+            # 因此裸 .exe 的「包内文件」只有它自己，不需要 7-Zip。
+            $renameMatch = [regex]::Match($arch.url, '#/(.+)$')
+            $effectiveName = if ($renameMatch.Success) { $renameMatch.Groups[1].Value } else { $fileName }
+            $isInnoSetup = ($fileName -match '\.exe$') -and $json.innosetup
+            $preInstallExtracts = ((@($json.pre_install) -join "`n") -match 'Expand-7zipArchive|Expand-InnoArchive')
+            $isBareExecutable = ($fileName -match '\.exe$') -and -not $isInnoSetup -and -not $preInstallExtracts
 
-            # 裸 exe 没有解压目录，改用「文件名是否在包内文件列表」比对。
-            # 非裸 exe 时，extract_dir 会被 Scoop 在解压后剥掉，bin 目标相对剥离后的根；
-            # 因此校验时必须把 extract_dir 重新拼回去，否则带 extract_dir 的清单会误报。
-            $extractPrefix = if ($arch.extract_dir) { $arch.extract_dir } elseif ($json.extract_dir) { $json.extract_dir } else { '' }
-            $entryRoot = if ($extractPrefix) { Join-Path $ext $extractPrefix } else { $ext }
-            $missingBin = if ($isBareExecutable) {
-                @($targets | Where-Object { $entries -notcontains $_ })
+            $entries = $null
+            if ($isBareExecutable) {
+                $entries = @($effectiveName)
+                Write-Host "  archive contents (bare executable, not extracted):" -ForegroundColor DarkGray
             } else {
-                @($targets | Where-Object { -not (Test-Path -LiteralPath (Join-Path $entryRoot $_)) })
-            }
-            $generatedTargets = @()
-            if ($missingBin.Count -gt 0) {
-                # 少数清单在 pre_install 中生成 bin 目标（例如 sculta 生成 .cmd 包装器）。
-                # 只接受明确写入 $dir\<target> 的目标，避免把真正缺失的文件误判为通过。
-                $preInstallText = @($json.pre_install) -join "`n"
-                $stillMissing = @()
-                foreach ($target in $missingBin) {
-                    $escapedTarget = [regex]::Escape($target)
-                    if ($preInstallText -match "(?s)(WriteAllText|Set-Content|Add-Content|Out-File).{0,200}$escapedTarget") {
-                        $generatedTargets += $target
+                # 解压列出内容。
+                # Inno Setup 用 innounp；其余压缩包用 7-Zip，与 Scoop 自身的解压器一致。
+                # 7-Zip 只认 zip/7z/tar 等，不能从 Inno 的 PE 存根里取 {app} 文件。
+                # 排除 $PLUGINSDIR / $TEMP 与 Scoop 的 pre_install 保持一致，避免把
+                # NSIS 载荷目录当成"包内文件"而误判 bin 目标。
+                $ext = Join-Path $tmp 'x'
+                New-Item -ItemType Directory -Path $ext -Force | Out-Null
+                if ($isInnoSetup) {
+                    # 顺序：Scoop 内置 helper -> PATH 上的 innounp。
+                    $innoUnp = $null
+                    $innoHelper = Join-Path $scoopHome 'apps\innounp\current\innounp.exe'
+                    if (Test-Path -LiteralPath $innoHelper) {
+                        $innoUnp = $innoHelper
                     } else {
-                        $stillMissing += $target
+                        $cmd = Get-Command innounp -CommandType Application -ErrorAction SilentlyContinue |
+                            Select-Object -First 1
+                        if ($cmd) { $innoUnp = $cmd.Source }
+                    }
+                    if (-not $innoUnp) {
+                        # 不能记成 SKIP：SKIP 不计入退出码，会让"未验证"被报成 "Safe to commit"。
+                        Add-Result $archiveCheckName $false 'innounp not found; cannot verify bin/shortcuts targets'
+                    } else {
+                        # -c{app} 只取应用目录，不执行安装器脚本或注册表操作。
+                        $null = & $innoUnp -x -q '-c{app}' "-d$ext" $dest 2>&1
+                        if ($LASTEXITCODE -ne 0) {
+                            Add-Result $archiveCheckName $false "innounp could not extract (exit $LASTEXITCODE)"
+                        } else {
+                            $entries = @(Get-ChildItem -LiteralPath $ext -Recurse -File |
+                                ForEach-Object { $_.FullName.Substring($ext.Length + 1).Replace('\', '/') })
+                            Write-Host "  archive contents:" -ForegroundColor DarkGray
+                        }
+                    }
+                } else {
+                    # 自行定位 7z：不调用 Scoop 的 Get-HelperPath（本脚本不加载 Scoop 的 lib）。
+                    # 顺序：Scoop 内置 helper -> PATH 上的 7z。
+                    $sevenZip = $null
+                    $helper = Join-Path $scoopHome 'apps\7zip\current\7z.exe'
+                    if (Test-Path -LiteralPath $helper) {
+                        $sevenZip = $helper
+                    } else {
+                        $cmd = Get-Command 7z -CommandType Application -ErrorAction SilentlyContinue |
+                            Select-Object -First 1
+                        if ($cmd) { $sevenZip = $cmd.Source }
+                    }
+                    if (-not $sevenZip) {
+                        # 不能记成 SKIP：SKIP 不计入退出码，会让"未验证"被报成 "Safe to commit"。
+                        # 找不到解压器意味着 bin/shortcuts 目标无法核实，必须按失败处理。
+                        Add-Result $archiveCheckName $false '7-Zip not found; cannot verify bin/shortcuts targets'
+                    } else {
+                        $null = & $sevenZip x $dest "-o$ext" '-xr!$PLUGINSDIR' '-xr!$TEMP' '-y' 2>&1
+                        if ($LASTEXITCODE -ne 0) {
+                            Add-Result $archiveCheckName $false "7-Zip could not extract (exit $LASTEXITCODE)"
+                        } else {
+                            $entries = @(Get-ChildItem -LiteralPath $ext -Recurse -File |
+                                ForEach-Object { $_.FullName.Substring($ext.Length + 1).Replace('\', '/') })
+                            Write-Host "  archive contents:" -ForegroundColor DarkGray
+                        }
                     }
                 }
-                $missingBin = @($stillMissing)
             }
-            if ($missingBin.Count -eq 0 -and $generatedTargets.Count -gt 0) {
-                Add-Result '8. Archive contents' $true "generated by pre_install: $($generatedTargets -join ', ')"
-            } elseif ($missingBin.Count -eq 0) {
-                Add-Result '8. Archive contents' $true "bin/shortcuts targets present: $($targets -join ', ')"
-            } else {
-                Add-Result '8. Archive contents' $false "not found in archive: $($missingBin -join ', ')"
+
+            if ($null -ne $entries) {
+                $entries | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
+
+                # 校验 bin / shortcuts 指向的文件确实存在。
+                # bin 支持三种形态：字符串、字符串数组、[源文件, 别名] 对（Scoop 为别名建 shim）。
+                # 别名不是包内文件，只取每个元素的第一个字段；去重避免重复报告。
+                $targets = @()
+                if ($json.bin) {
+                    $targets += @($json.bin | ForEach-Object { if ($_ -is [string]) { $_ } else { $_[0] } })
+                }
+                if ($json.shortcuts) { $targets += @($json.shortcuts | ForEach-Object { $_[0] }) }
+                $targets = @($targets | Where-Object { $_ } | Select-Object -Unique)
+
+                # 裸 exe 没有解压目录，改用「文件名是否在包内文件列表」比对。
+                # 非裸 exe 时，extract_dir 会被 Scoop 在解压后剥掉，bin 目标相对剥离后的根；
+                # 因此校验时必须把 extract_dir 重新拼回去，否则带 extract_dir 的清单会误报。
+                $extractPrefix = if ($arch.extract_dir) { $arch.extract_dir } elseif ($json.extract_dir) { $json.extract_dir } else { '' }
+                $entryRoot = if ($extractPrefix) { Join-Path $ext $extractPrefix } else { $ext }
+                $missingBin = if ($isBareExecutable) {
+                    @($targets | Where-Object { $entries -notcontains $_ })
+                } else {
+                    @($targets | Where-Object { -not (Test-Path -LiteralPath (Join-Path $entryRoot $_)) })
+                }
+                $generatedTargets = @()
+                if ($missingBin.Count -gt 0) {
+                    # 少数清单在 pre_install 中生成 bin 目标（例如 sculta 生成 .cmd 包装器）。
+                    # 只接受明确写入 $dir\<target> 的目标，避免把真正缺失的文件误判为通过。
+                    $preInstallText = @($json.pre_install) -join "`n"
+                    $stillMissing = @()
+                    foreach ($target in $missingBin) {
+                        $escapedTarget = [regex]::Escape($target)
+                        if ($preInstallText -match "(?s)(WriteAllText|Set-Content|Add-Content|Out-File).{0,200}$escapedTarget") {
+                            $generatedTargets += $target
+                        } else {
+                            $stillMissing += $target
+                        }
+                    }
+                    $missingBin = @($stillMissing)
+                }
+                if ($missingBin.Count -eq 0 -and $generatedTargets.Count -gt 0) {
+                    Add-Result $archiveCheckName $true "generated by pre_install: $($generatedTargets -join ', ')"
+                } elseif ($missingBin.Count -eq 0) {
+                    Add-Result $archiveCheckName $true "bin/shortcuts targets present: $($targets -join ', ')"
+                } else {
+                    Add-Result $archiveCheckName $false "not found in archive: $($missingBin -join ', ')"
+                }
             }
+        } catch {
+            Add-Result $hashCheckName $false $_.Exception.Message
+            Add-Skip $archiveCheckName 'download failed'
+        } finally {
+            Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
         }
-    } catch {
-        Add-Result '7. Hash check' $false $_.Exception.Message
-        Add-Skip '8. Archive contents' 'download failed'
-    } finally {
-        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 
