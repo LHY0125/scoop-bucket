@@ -89,3 +89,11 @@ Windows 服务由 nssm 外部托管：Scoop 虽有运行进程检测，但对 Lo
 ## tubatools
 
 便携 zip（x64 / ARM64），启动时通常请求管理员权限。配置默认位于 `%LOCALAPPDATA%\TubaWinUi3`，也可通过应用内的 `.config_location` 设置改用便携目录；内置第三方工具可能被 Defender 误报。上游另维护 `luolangaga/scoop-tubatools`，包名是单数 `tubatool`，与本桶 `tubatools` 不是同一个包，避免同时安装造成快捷方式或数据混淆。
+
+## tern
+
+Stencil 的 Tern 目前处于封闭内测；清单使用官方免安装 zip（x64 / ARM64，包内为 `tern/`，含已签名的 `tern.exe`、`tern.com`、`conpty.dll` 和 `OpenConsole.exe`），不执行 Inno Setup 安装器。安装后终端命令 `tern` 由 `tern.com` shim 提供，开始菜单快捷方式启动 `tern.exe`。
+
+应用设置与插件位于 `%APPDATA%\Tern`，状态与日志位于 `%LOCALAPPDATA%\Tern`，不受 Scoop `persist` 管理；可在 Settings › General › System 中启用或关闭 Windows Explorer 集成。Tern 默认每小时检查并安装更新（Settings › General › Update automatically），请关闭内置更新并用 `scoop update tern`，避免应用内更新绕过 Scoop 修改版本目录。
+
+当前清单固定为 `0.9.60` 构建 `20261217-102127-ce4a63c`。构建页需要受邀的 Stencil 账号，公开 API 对未登录请求返回 `latest: null`，且下载地址包含构建 ID，无法从版本号推导，因此清单没有 `autoupdate`，`checkver` 在公开 latest 为空时回退到当前清单版本。后续更新需从 `https://build.stencil.so/tern` 获取 x64 / ARM64 便携 zip 新链接，替换清单中的版本、URL 与 SHA-256 后运行校验。

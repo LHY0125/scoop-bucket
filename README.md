@@ -46,6 +46,7 @@ scoop install crate/<app>    # <app> 取下方清单中的名字
 | `komari-agent`            | [komari-monitor/komari-agent](https://github.com/komari-monitor/komari-agent) | Komari 监控探针（Windows x86 / x64 / ARM64）；服务由 nssm 外部托管     |
 | `lume`                    | [HloongDev/Lumedesktop](https://github.com/HloongDev/Lumedesktop) | Windows 桌面美化客户端：壁纸、Dock、灵动岛与桌面组件                    |
 | `navicat-premium-lite-cs` | [Navicat Premium Lite](https://www.navicat.com.cn/products/navicat-premium-lite) | Navicat Premium Lite 简体中文版（Freeware）                             |
+| `tern`                    | [Stencil Tern](https://stencil.so/tern)                                                               | Stencil（omp 作者）的 Rust 原生终端工作区，闭测中；持久化 daemon 会话、原生 blocks 与 omp 集成（x64 / ARM64） |
 
 ## 安装形态
 
@@ -74,6 +75,7 @@ scoop install crate/<app>    # <app> 取下方清单中的名字
 | `komari-agent`                           | 单文件可执行（x86 / x64 / ARM64）；配置持久化到 `persist\komari-agent\config.json`                                                    |
 | `lume`                                   | Inno Setup 安装包解包为便携目录（x64）；`Data`、`Wallpapers` 走 persist，需要 WebView2 Runtime                                   |
 | `navicat-premium-lite-cs`                | 官方 Inno Setup 安装包解包为便携目录（x64）；设置位于 HKCU 和 `Documents\Navicat`，不受 Scoop persist 管理                    |
+| `tern`                                   | 官方免安装 zip（x64 / ARM64，包内 `tern/`），解压即用；不执行 Inno Setup 安装器；配置/状态在 `%APPDATA%\Tern` 与 `%LOCALAPPDATA%\Tern` |
 
 ## 注意事项
 
@@ -92,6 +94,7 @@ scoop install crate/<app>    # <app> 取下方清单中的名字
 - `rust-anything` 上游也有 `erkamyaman/scoop-bucket` 同名包；卸载前先运行 `rust-anything setup --remove`，否则会留下指向已删除 shim 的 agent 配置。
 - `komari-agent` 的 Windows 服务由 nssm 外部托管，Scoop 不自动注册或注销：升级前 `Stop-Service komari-agent`，更新后 `Start-Service komari-agent`；卸载前先 `Stop-Service` 再 `nssm remove komari-agent confirm`。`pre_uninstall` 会在服务仍存在时发出警告但不会阻止卸载：忽略警告可能导致运行中的服务使卸载中途失败，或留下指向已删除程序的残留服务。模板默认禁用 agent 自更新，安装后需填写 endpoint/token。
 - `games` bucket 也有同名 `steam-achievement-manager` 清单；要使用本桶版本时请运行 `scoop install crate/steam-achievement-manager`。
+- `tern` 目前为 Stencil 封闭内测；清单固定为 0.9.60 构建 `20261217-102127-ce4a63c`，下载 URL 含构建 ID，公开 API 未返回 latest 版本，无法用 Excavator 自动更新。更新时从 `https://build.stencil.so/tern` 获取 x64 / ARM64 便携 zip 新链接并手动替换版本、URL 与哈希。请在应用 Settings › General 关闭 `Update automatically`，统一用 `scoop update tern`；内置更新器可能绕过 Scoop 修改安装目录。配置、插件和日志位于 `%APPDATA%\Tern` 与 `%LOCALAPPDATA%\Tern`，不受 Scoop persist 管理。
 
 ## 详细文档
 
@@ -139,3 +142,4 @@ scoop install crate/<app>    # <app> 取下方清单中的名字
 | `komari-agent`                               | MIT              |
 | `lume`                                       | AGPL-3.0-only    |
 | `navicat-premium-lite-cs`                    | Freeware         |
+| `tern`                                       | MIT              |

@@ -1,0 +1,36 @@
+{
+    "##": "Closed-beta build pinned to 20261217-102127-ce4a63c. Download URLs embed the build timestamp and commit, so autoupdate cannot derive them from a version number. The public build API currently returns latest=null for unauthenticated requests; checkver falls back to the manifest version until Stencil exposes latest.version, and manual updates must refresh both architecture URLs and hashes from build.stencil.so/tern. The portable ZIPs are code-signed by Stencil Labs and contain the same payload as the Inno Setup installer; the installer is not executed. Disable Tern's built-in Update automatically in Settings > General and use Scoop updates. Config/state live in %APPDATA%\\Tern and %LOCALAPPDATA%\\Tern, outside Scoop persist.",
+    "version": "0.9.60",
+    "description": "Rust-native terminal workspace with persistent daemon sessions, native blocks and omp integration",
+    "homepage": "https://stencil.so/tern",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://dl.stencil.so/builds/tern/20261217-102127-ce4a63c/Tern-0.9.60-windows-x86_64.zip",
+            "hash": "95abf9bedc0f7a7a82d0fbfa46a0830e1f39d77cd662550d3c1455f82c161f06"
+        },
+        "arm64": {
+            "url": "https://dl.stencil.so/builds/tern/20261217-102127-ce4a63c/Tern-0.9.60-windows-arm64.zip",
+            "hash": "78ed7da1299b3130e66c5d4232302f3034aad91a2de772eb67574e341bf891ca"
+        }
+    },
+    "extract_dir": "tern",
+    "bin": "tern.com",
+    "shortcuts": [
+        [
+            "tern.exe",
+            "Tern"
+        ]
+    ],
+    "notes": [
+        "Closed beta build 0.9.60 (build 20261217-102127-ce4a63c); the public build page requires an invited Stencil account.",
+        "Turn off 'Update automatically' in Settings > General and update with Scoop; the built-in updater can modify the Scoop-managed directory.",
+        "Config and state live in %APPDATA%\\Tern and %LOCALAPPDATA%\\Tern and are not managed by Scoop persist.",
+        "The terminal command 'tern' is provided via shim; the desktop app shortcut is 'Tern'."
+    ],
+    "checkver": {
+        "url": "https://build.stencil.so/api/products",
+        "script": "$o = $page | ConvertFrom-Json; $t = @($o.products | Where-Object { $_.id -eq 'tern' })[0]; if ($t -and $t.latest -and $t.latest.version) { $t.latest.version } else { $json.version }",
+        "regex": "([0-9]+(?:\\.[0-9]+)+(?:-[0-9A-Za-z.-]+)?)"
+    }
+}
