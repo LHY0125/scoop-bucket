@@ -73,7 +73,7 @@ scoop install crate/<app>    # <app> 取下方清单中的名字
 | `sculta`                                 | 官方 npm/WASM 包，依赖 Node.js 18+，提供 `sculta` 与 `sculta-mcp` 命令                                                                 |
 | `fanqie-novel-downloader`                | Windows x64 / ARM64 单文件便携版（未签名）                                                                                             |
 | `komari-agent`                           | 单文件可执行（x86 / x64 / ARM64）；配置持久化到 `persist\komari-agent\config.json`                                                    |
-| `lume`                                   | Inno Setup 安装包解包为便携目录（x64）；`Data`、`Wallpapers` 走 persist，需要 WebView2 Runtime                                   |
+| `lume`                                   | Inno Setup 安装包解包为便携目录（x64）；快捷方式指向实际版本目录（避开 `current` junction），`Data`、`Wallpapers` 走 persist，需要 WebView2 Runtime |
 | `navicat-premium-lite-cs`                | 官方 Inno Setup 安装包解包为便携目录（x64）；设置位于 HKCU 和 `Documents\Navicat`，不受 Scoop persist 管理                    |
 | `tern`                                   | 官方免安装 zip（x64 / ARM64，包内 `tern/`），解压即用；不执行 Inno Setup 安装器；配置/状态在 `%APPDATA%\Tern` 与 `%LOCALAPPDATA%\Tern` |
 
@@ -88,7 +88,7 @@ scoop install crate/<app>    # <app> 取下方清单中的名字
 - `unc` 不要在 Scoop 安装下运行 `unc upgrade` 或 `unc uninstall`，否则会覆盖/删除 Scoop 管理的二进制；需要技能时用 `unc skill setup --source "%SCOOP%\apps\unc\current\skills\unc" --yes`。
 - `contextmenumgrplus` 的单文件便携版启动时请求管理员权限，并自带会保留到退出后的注册表写入保护；需要安装驱动或其他软件时先关闭该保护。
 - `agency-agents-app` 从 v0.3.3 起安装器已代码签名；人设会写入检测到的工具配置目录，卸载 Scoop 包不会自动清理。
-- `lume` 解包模式不注册通知身份 MSIX，通知可能回退；需要 WebView2 Runtime，缺失时安装 `extras/webview2`。
+- `lume` 解包模式不注册通知身份 MSIX，通知可能回退；需要 WebView2 Runtime，缺失时安装 `extras/webview2`。Lume 的界面完整性校验会拒绝包含 `current` junction 的启动路径，因此清单的 `post_install` 会把开始菜单快捷方式改写为实际版本目录；请从快捷方式启动，不要直接运行 `apps\lume\current\LumeShell.exe`（否则会报 `account.js` / `0x80070017`）。
 - `navicat-premium-lite-cs` 的连接和设置保存在 HKCU 和 `Documents\Navicat`，卸载前用 Export Connections 导出 `.ncx` 备份；下载使用简体中文 `_cs_` 安装器。
 - `tubatools` 与上游 `luolangaga/scoop-tubatools` 的 `tubatool`（单数）不是同一个包，避免同时安装造成快捷方式或数据混淆。
 - `rust-anything` 上游也有 `erkamyaman/scoop-bucket` 同名包；卸载前先运行 `rust-anything setup --remove`，否则会留下指向已删除 shim 的 agent 配置。

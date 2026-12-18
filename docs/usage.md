@@ -54,6 +54,8 @@ Windows 上可完成 `create` / `config` / `check`；官方 `ugcli pack` 需在 
 
 官方只发布 Inno Setup 安装包，清单用 `innosetup` 解包为便携应用，不执行安装器脚本。运行前需要 Microsoft Edge WebView2 Runtime；系统没有时可用 `scoop install extras/webview2`（清单中为 `suggest`）。`Data` 和 `Wallpapers` 通过 Scoop `persist` 保留。便携模式不注册 Windows 通知身份 MSIX，通知可能回退为普通桌面通知。应用登录或启用开机启动后可能在 HKCU/计划任务中创建用户级条目；`pre_uninstall` 只删除指向当前 Scoop 安装路径的条目。
 
+LumeShell 的界面完整性校验会拒绝运行路径中任何 reparse point/目录联接；Scoop 的 `apps\lume\current` 是指向版本目录的 junction，从它启动会被误判为 `account.js` 损坏（`0x80070017`）。清单的 `post_install` 会把 `Scoop Apps\Lume.lnk` 重写到 `apps\lume\<version>\LumeShell.exe`，升级时自动更新。请从开始菜单快捷方式启动，不要直接运行 `apps\lume\current\LumeShell.exe`。
+
 ## navicat-premium-lite-cs
 
 这是 Navicat Premium Lite 的简体中文构建（下载文件名使用 `_cs_`），不要换成英文 `_en_` 安装器。连接和设置保存在 `HKCU\Software\PremiumSoft`，配置文件和日志默认在 `Documents\Navicat`，Scoop 的 `persist` 无法保存它们；卸载前请用 `File -> Export Connections` 导出 `.ncx` 备份。Premium Lite 的产品页和下载页没有独立版本号或发布说明，均指向共享的 Navicat Premium 发布说明页，因此 `checkver` 继续读取该共享页面；下载地址是不带版本号的 Lite 安装器，升级时需核实 Lite 版本并留意哈希漂移。

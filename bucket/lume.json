@@ -1,5 +1,5 @@
 {
-    "##": "Only the official Inno Setup installer is published. innosetup extracts the {app} payload without executing installer code; WebView2 provisioning, HKLM protocol registration and notification identity registration are not part of this portable package. Upstream may replace an asset without bumping the version; checkver and Excavator only compare version tags, so after an upstream same-version fix run checkver -ForceUpdate on this manifest and verify the refreshed hash.",
+    "##": "Only the official Inno Setup installer is published. innosetup extracts the {app} payload without executing installer code; WebView2 provisioning, HKLM protocol registration and notification identity registration are not part of this portable package. Upstream may replace an asset without bumping the version; checkver and Excavator only compare version tags, so after an upstream same-version fix run checkver -ForceUpdate on this manifest and verify the refreshed hash. LumeShell rejects reparse points in its executable path when validating UI files, so Scoop's apps\\lume\\current junction triggers a false account.js/0x80070017 error; post_install repoints the Start Menu shortcut to $original_dir while keeping the manifest shortcuts entry for Scoop cleanup.",
     "version": "1.1.7",
     "description": "Windows desktop customization client with wallpapers, Dock, Dynamic Island and widgets",
     "homepage": "https://github.com/HloongDev/Lumedesktop",
@@ -27,7 +27,22 @@
     "notes": [
         "Portable extraction skips the official installer. WebView2 Runtime must already be installed or provided by extras/webview2.",
         "The signed notification identity is not registered in portable mode; notifications may fall back to normal desktop notifications.",
-        "Lume may create user-level protocol and startup entries after login or when startup is enabled; pre_uninstall removes entries that match this Scoop installation."
+        "Lume may create user-level protocol and startup entries after login or when startup is enabled; pre_uninstall removes entries that match this Scoop installation.",
+        "Launch Lume through its Start Menu shortcut. Lume rejects the Scoop current junction and reports account.js/0x80070017 if started directly from apps\\lume\\current."
+    ],
+    "post_install": [
+        "$realDir = $original_dir",
+        "if (-not (Test-Path -LiteralPath (Join-Path $realDir 'LumeShell.exe'))) { $realDir = Join-Path (Split-Path -Parent $dir) $version }",
+        "if (Test-Path -LiteralPath (Join-Path $realDir 'LumeShell.exe')) {",
+        "    $startMenu = if ($global) { [Environment]::GetFolderPath('CommonStartMenu') } else { [Environment]::GetFolderPath('StartMenu') }",
+        "    $shortcutDir = Join-Path $startMenu 'Programs\\Scoop Apps'",
+        "    if (-not (Test-Path -LiteralPath $shortcutDir)) { New-Item -ItemType Directory -Path $shortcutDir -Force | Out-Null }",
+        "    $shell = New-Object -ComObject WScript.Shell",
+        "    $shortcut = $shell.CreateShortcut((Join-Path $shortcutDir 'Lume.lnk'))",
+        "    $shortcut.TargetPath = Join-Path $realDir 'LumeShell.exe'",
+        "    $shortcut.WorkingDirectory = $realDir",
+        "    $shortcut.Save()",
+        "}"
     ],
     "pre_uninstall": [
         "if ($cmd -eq 'uninstall') {",
